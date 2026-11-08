@@ -103,6 +103,8 @@ textarea.input { resize: none; }
 .mx { font: 500 11.5px var(--f-mono); color: var(--muted); }
 
 /* Report */
+.mockb { background: color-mix(in oklab, var(--s4) 16%, var(--surface)); color: var(--fg); border: 1.5px solid var(--s4); border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }
+.mockb b { color: var(--s4); }
 .hero2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
 .vbadge { font: 700 22px var(--f-display); padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--vc) 14%, var(--surface)); color: var(--vc); min-width: 132px; text-align: center; }
 .vrat { font-size: 13.5px; line-height: 1.45; }
@@ -212,6 +214,7 @@ textarea.input { resize: none; }
 
   <!-- Report -->
   <section class="panel view" data-view="report" aria-label="Examiner feedback" hidden>
+    <div class="mockb" id="mockb" hidden role="alert"><b>Test mode: mock examiner.</b> This feedback is canned sample text for an SMA embolectomy. It ignores your question and your answer. Real marking works only on the published page.</div>
     <div class="hero2"><div class="vbadge" id="vbadge" style="--vc:var(--s5)">Marking</div><div class="vrat" id="vrat"></div></div>
     <div class="six" id="six"></div>
     <div class="row sb" style="flex-wrap:nowrap">
@@ -489,7 +492,7 @@ textarea.input { resize: none; }
   $("mark").addEventListener("click", function () {
     if ($("mark").disabled) return;
     var body = { scenarioId: S.scn.id, mode: S.mode, parts: S.parts.map(function (P) { return { transcript: P.transcript.trim(), edited: P.edited, elapsedSec: P.elapsed, metrics: P.metrics }; }) };
-    S.raw = ""; S.parsed = null; S.err = null; S.reveal = null; S.ctl = new AbortController(); S.markedAt = new Date(); S.started = Date.now();
+    S.raw = ""; S.parsed = null; S.err = null; S.reveal = null; S.mock = false; S.ctl = new AbortController(); S.markedAt = new Date(); S.started = Date.now();
     updateMark(); show("report"); setSub("summary"); renderHero(); renderSix();
     $("copyfb").disabled = true; $("dlword").disabled = true;
     var tk = setInterval(function () { if (!S.raw && S.ctl) $("ftext").textContent = Math.round((Date.now() - S.started) / 1000) + " s"; }, 1000);
@@ -505,7 +508,8 @@ textarea.input { resize: none; }
   function readSSE(reader) {
     var dec = new TextDecoder(), buf = "", pending = 0;
     function handle(ev, d) {
-      if (ev === "status") $("ftext").textContent = "Thinking · " + d.seconds + " s";
+      if (ev === "meta") { S.mock = !!d.mock || d.model === "mock"; renderHero(); }
+      else if (ev === "status") $("ftext").textContent = "Thinking · " + d.seconds + " s";
       else if (ev === "text") {
         S.raw += d.t;
         if (!pending) pending = requestAnimationFrame(function () { pending = 0; S.parsed = parseViva(S.raw); renderHero(); renderSix(); renderBody(); $("ftext").textContent = "Writing feedback"; });
@@ -565,6 +569,7 @@ textarea.input { resize: none; }
   /* ---------- report ---------- */
   function renderHero() {
     var p = S.parsed, b = $("vbadge");
+    $("mockb").hidden = !S.mock;
     if (p && p.verdict) { b.style.setProperty("--vc", VCOL[p.verdict]); b.textContent = p.verdict; $("vrat").textContent = p.rationale ? p.rationale.charAt(0).toUpperCase() + p.rationale.slice(1) : ""; $("sr").textContent = "Verdict: " + p.verdict; }
     else if (S.err) { b.style.setProperty("--vc", "var(--s5)"); b.textContent = "Not marked"; $("vrat").textContent = S.err; }
     else { b.style.setProperty("--vc", "var(--s5)"); b.innerHTML = 'Marking<span class="thinking"><i></i><i></i><i></i></span>'; $("vrat").textContent = "Two consultant examiners are reading your three answers against the marking scheme. Usually under a minute."; }
