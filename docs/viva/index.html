@@ -542,6 +542,11 @@ textarea.input { resize: none; }
     text.split("\n").forEach(function (line) {
       var s = line.trim();
       if (/^Citations:/i.test(s)) { cur = null; return; }
+      var arr = cur && out.sections[cur], last = arr && arr.length ? arr.length - 1 : -1;
+      if (last >= 0 && (/^\s{2,}[-•*]\s+/.test(line) || /^\[[^\]]+\]$/.test(s))) {
+        var add = s.replace(/^[-•*]\s+/, "").replace(/^\[(.*)\]$/, "($1)");
+        arr[last] = arr[last] + (/:\s*$/.test(arr[last]) || /^\(/.test(add) ? " " : "; ") + add; return;
+      }
       var hit = KEYS.filter(function (k) { return k[0].test(s); })[0];
       if (hit) { cur = hit[1]; out.sections[cur] = []; var rest = s.replace(hit[0], "").trim(); if (rest) out.sections[cur].push(rest.replace(/^[-•]\s*/, "")); return; }
       if (!cur || !s) return;
@@ -571,7 +576,7 @@ textarea.input { resize: none; }
       return '<div class="stat" title="' + esc(sc ? sc.phrase : "") + '" style="--lvl:' + (sc ? lvlCol(sc.score) : "var(--muted)") + '"><div class="k">V' + d[0] + " " + d[1] + '</div><div class="v">' + (sc ? sc.score + '<span class="muted">/4</span>' : "–") + "</div></div>";
     }).join("");
   }
-  function citeify(s) { return esc(s).replace(/\(([^()]*(?:Rutherford|ESVS|KDOQI|IWGDF|MET|Wind|BASIL|BEST|Ch \d|Rec )[^()]*)\)/g, '<span class="cite">($1)</span>'); }
+  function citeify(s) { return esc(s).replace(/\[([^\[\]]*(?:Rutherford|ESVS|KDOQI|IWGDF|MET|Wind|BASIL|BEST|Ch \d|Rec )[^\[\]]*)\]/g, "($1)").replace(/\(([^()]*(?:Rutherford|ESVS|KDOQI|IWGDF|MET|Wind|BASIL|BEST|Ch \d|Rec )[^()]*)\)/g, '<span class="cite">($1)</span>'); }
   function list(items, color, empty) {
     if (!items || !items.length) return '<p class="none">' + empty + "</p>";
     return '<ul style="--lc:' + color + '">' + items.map(function (x) { return "<li>" + citeify(x) + "</li>"; }).join("") + "</ul>";
