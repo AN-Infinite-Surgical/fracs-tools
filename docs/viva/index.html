@@ -241,7 +241,8 @@ textarea.input { resize: none; }
 (function () {
   "use strict";
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var API = LOCAL ? (new URLSearchParams(location.search).get("api") || "http://localhost:3000") : "https://fex-marker-api.vercel.app";
+  // The live examiner by default; on localhost, ?api=http://localhost:3001 points at the mock dev server instead.
+  var API = (LOCAL && new URLSearchParams(location.search).get("api")) || "https://fex-marker-api.vercel.app";
   var MANUAL_CAP = 480; // a part in manual mode stops recording at 8 minutes
   var SEG = { "advanced-operative": ["Advanced Operative", "var(--s3)"], "operative-technique": ["Operative Technique", "var(--s2)"], "clinical-decision-making": ["Clinical Decision Making", "var(--s1)"] };
   var DIMS = [["1", "Safety"], ["2", "Rationale"], ["3", "Practice"], ["4", "Clarity"], ["5", "Adaptability"], ["6", "Communication"]];
