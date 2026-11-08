@@ -133,6 +133,23 @@ textarea.input { resize: none; }
 .fbody table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
 .fbody th, .fbody td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .fbody th { color: var(--muted); font-weight: 600; }
+.pc { background: var(--surface); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.pc:last-of-type { margin-bottom: 4px; }
+.pch b { font: 700 14.5px var(--f-display); }
+.pcq { margin: 2px 0 6px; font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.pcq.open { -webkit-line-clamp: unset; display: block; }
+.pcs { margin: 0 0 6px; font-weight: 600; }
+.fl { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 5px; }
+.fl li { margin: 0; padding-left: 0; }
+.fl .tag { display: inline-block; font: 600 10.5px var(--f-body); letter-spacing: .03em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; }
+.fl .good .tag { background: color-mix(in oklab, var(--s1) 18%, transparent); color: var(--s1); }
+.fl .miss .tag { background: color-mix(in oklab, var(--s2) 20%, transparent); color: var(--s2); }
+.fl .flag .tag { background: var(--s4); color: #fff; }
+.fl .lift .tag { background: var(--accent-soft); color: var(--accent); }
+.fl .note .tag { background: var(--surface-2); color: var(--muted); }
+.lpd { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.lpd summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.lpd ul { margin-top: 4px; }
 .lp .w { font: 500 10.5px var(--f-mono); padding: 1px 5px; border-radius: 5px; margin-right: 4px; background: var(--surface); color: var(--muted); }
 .lp .w.core { color: var(--accent); }
 .thinking { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
@@ -219,8 +236,8 @@ textarea.input { resize: none; }
     <div class="six" id="six"></div>
     <div class="row sb" style="flex-wrap:nowrap">
       <div class="seg small fsub" role="tablist" id="fsub">
-        <button type="button" role="tab" data-f="summary" aria-selected="true">Summary<span class="n" id="nflags"></span></button>
-        <button type="button" role="tab" data-f="listening" aria-selected="false">Listening for</button>
+        <button type="button" role="tab" data-f="parts" aria-selected="true">By part<span class="n" id="nflags"></span></button>
+        <button type="button" role="tab" data-f="dims" aria-selected="false">Dimensions</button>
         <button type="button" role="tab" data-f="delivery" aria-selected="false">Delivery</button>
         <button type="button" role="tab" data-f="answer" aria-selected="false">Your answer</button>
         <button type="button" role="tab" data-f="full" aria-selected="false">Full text</button>
@@ -259,7 +276,7 @@ textarea.input { resize: none; }
   function fresh() {
     S = { bank: S ? S.bank : [], seg: S ? S.seg : "", mode: S ? S.mode : "timed", voice: S ? S.voice : true, scn: null,
           part: 0, parts: [], typing: !CAN_REC, stream: null, rec: null, sr: null, srOn: false, t0: 0, tick: null, speaking: false,
-          raw: "", parsed: null, reveal: null, ctl: null, err: null, sub: "summary", markedAt: null };
+          raw: "", parsed: null, reveal: null, ctl: null, err: null, sub: "parts", markedAt: null };
   }
   fresh();
 
@@ -494,7 +511,7 @@ textarea.input { resize: none; }
     if ($("mark").disabled) return;
     var body = { scenarioId: S.scn.id, mode: S.mode, parts: S.parts.map(function (P) { return { transcript: P.transcript.trim(), edited: P.edited, elapsedSec: P.elapsed, metrics: P.metrics }; }) };
     S.raw = ""; S.parsed = null; S.err = null; S.reveal = null; S.mock = false; S.ctl = new AbortController(); S.markedAt = new Date(); S.started = Date.now();
-    updateMark(); show("report"); setSub("summary"); renderHero(); renderSix();
+    updateMark(); show("report"); setSub("parts"); renderHero(); renderSix();
     $("copyfb").disabled = true; $("dlword").disabled = true;
     var tk = setInterval(function () { if (!S.raw && S.ctl) $("ftext").textContent = Math.round((Date.now() - S.started) / 1000) + " s"; }, 1000);
     fetch(API + "/api/viva-mark", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: S.ctl.signal })
@@ -515,7 +532,7 @@ textarea.input { resize: none; }
         S.raw += d.t;
         if (!pending) pending = requestAnimationFrame(function () { pending = 0; S.parsed = parseViva(S.raw); renderHero(); renderSix(); renderBody(); $("ftext").textContent = "Writing feedback"; });
       }
-      else if (ev === "summary") { if (d.parseOk || !S.parsed || !S.parsed.parseOk) S.parsed = { verdict: d.verdict, rationale: d.rationale || "", scores: d.scores || {}, partComments: d.partComments || [], sections: d.sections || {}, parseOk: d.parseOk }; }
+      else if (ev === "summary") { if (d.parseOk || !S.parsed || !S.parsed.parseOk) S.parsed = { verdict: d.verdict, rationale: d.rationale || "", scores: d.scores || {}, parts: d.parts || [], partComments: d.partComments || [], sections: d.sections || {}, parseOk: d.parseOk }; }
       else if (ev === "reveal") { S.reveal = d.parts; }
       else if (ev === "done") { $("ftext").textContent = "Marked in " + Math.round(d.ms / 1000) + " s"; $("copyfb").disabled = false; $("dlword").disabled = false; renderHero(); renderSix(); renderBody(); }
       else if (ev === "error") failed(d.message);
@@ -537,33 +554,45 @@ textarea.input { resize: none; }
   }
   /* Parser: keep in step with parseViva in fex-marker-api/lib/viva.ts. */
   function parseViva(raw) {
-    var text = raw.replace(/\*\*/g, "").replace(/\r/g, ""), out = { verdict: null, rationale: "", scores: {}, partComments: [], sections: {}, parseOk: false };
+    var text = raw.replace(/\*\*/g, "").replace(/\r/g, ""), out = { verdict: null, rationale: "", scores: {}, parts: [], partComments: [], sections: {}, parseOk: false };
     var v = text.match(/^\s*VERDICT:\s*(PASS|BORDERLINE|FAIL)\b\s*(?:[—–-]+\s*)?(.*)$/m);
     if (v) { out.verdict = v[1]; out.rationale = v[2].trim(); }
     var re = /^\s*V([1-6])\b[^\n]*?\b([1-4])\s*\/\s*4\s*(?:[—–-]+\s*(.*))?$/gm, m;
     while ((m = re.exec(text))) out.scores[m[1]] = { score: +m[2], phrase: (m[3] || "").trim() };
-    var KEYS = [[/^Part comments\s*:/i, "parts"], [/^Safety red flags\s*:/i, "redFlags"], [/^Defensible alternatives credited\s*:/i, "alternatives"], [/^Top three to lift the score\s*:/i, "lift"], [/^Delivery coaching\s*:/i, "delivery"]];
-    var cur = null;
+    var SEC = [[/^Defensible alternatives credited\s*:/i, "alternatives"], [/^Delivery coaching\s*:/i, "delivery"]];
+    var LAB = [[/^good\s*:\s*/i, "good"], [/^missed\s*:\s*/i, "missed"], [/^red flags?\s*:\s*/i, "flags"], [/^to lift\s*:\s*/i, "lift"]];
+    var NONE = /^(none( identified)?|none noted|delivery did not affect the marks)\.?$/i;
+    var parts = {}, cur = null, last = null;
+    function push(list, x) { list.push(x); last = list; }
     text.split("\n").forEach(function (line) {
       var s = line.trim();
       if (/^Citations:/i.test(s)) { cur = null; return; }
-      var arr = cur && out.sections[cur], last = arr && arr.length ? arr.length - 1 : -1;
-      if (last >= 0 && (/^\s{2,}[-•*]\s+/.test(line) || /^\[[^\]]+\]$/.test(s))) {
-        var add = s.replace(/^[-•*]\s+/, "").replace(/^\[(.*)\]$/, "($1)");
-        arr[last] = arr[last] + (/:\s*$/.test(arr[last]) || /^\(/.test(add) ? " " : "; ") + add; return;
+      if (last && last.length && (/^\s{2,}[-•*]\s+/.test(line) || /^\[[^\]]+\]$/.test(s))) {
+        var add = s.replace(/^[-•*]\s+/, "").replace(/^\[(.*)\]$/, "($1)"), i = last.length - 1;
+        last[i] = last[i] + (/:\s*$/.test(last[i]) || /^\(/.test(add) ? " " : "; ") + add; return;
       }
-      var hit = KEYS.filter(function (k) { return k[0].test(s); })[0];
-      if (hit) { cur = hit[1]; out.sections[cur] = []; var rest = s.replace(hit[0], "").trim(); if (rest) out.sections[cur].push(rest.replace(/^[-•]\s*/, "")); return; }
+      var ph = s.match(/^Part\s*([1-3])\s*[:.—–-]\s*(.*)$/i);
+      if (ph) { parts[+ph[1]] = { summary: ph[2].trim(), good: [], missed: [], flags: [], lift: [], notes: [] }; cur = { part: +ph[1] }; last = null; return; }
+      var hit = SEC.filter(function (k) { return k[0].test(s); })[0];
+      if (hit) { cur = { sec: hit[1] }; out.sections[hit[1]] = []; last = out.sections[hit[1]]; var rest = s.replace(hit[0], "").trim(); if (rest) push(last, rest.replace(/^[-•]\s*/, "")); return; }
       if (!cur || !s) return;
-      if (/^(VERDICT|Segment|Dimension scores)\b/i.test(s) || /^V[1-6]\b/.test(s)) { cur = null; return; }
-      if (/^[-•]\s+/.test(s)) out.sections[cur].push(s.replace(/^[-•]\s+/, ""));
-      else if (out.sections[cur].length) out.sections[cur][out.sections[cur].length - 1] += " " + s;
-      else out.sections[cur].push(s);
+      if (/^(VERDICT|Segment|Dimension scores)\b/i.test(s) || /^V[1-6]\b/.test(s)) { cur = null; last = null; return; }
+      var bullet = /^[-•]\s+/.test(s), body = s.replace(/^[-•]\s+/, "");
+      if (cur.part) {
+        var P = parts[cur.part];
+        if (bullet) { var l = LAB.filter(function (k) { return k[0].test(body); })[0]; push(P[l ? l[1] : "notes"], l ? body.replace(l[0], "") : body); }
+        else if (last && last.length) last[last.length - 1] += " " + s;
+        else P.summary = (P.summary + " " + s).trim();
+      } else {
+        var list = out.sections[cur.sec];
+        if (bullet) push(list, body); else if (list.length) list[list.length - 1] += " " + s; else push(list, s);
+      }
     });
-    Object.keys(out.sections).forEach(function (k) { out.sections[k] = out.sections[k].filter(function (x) { return !/^(none( identified)?|delivery did not affect the marks)\.?$/i.test(x.trim()); }); });
-    out.partComments = (out.sections.parts || []).map(function (x) { return x.replace(/^Part\s*\d\s*:\s*/i, ""); });
-    delete out.sections.parts;
-    out.parseOk = !!out.verdict && Object.keys(out.scores).length === 6 && out.partComments.length === 3;
+    Object.keys(out.sections).forEach(function (k) { out.sections[k] = out.sections[k].filter(function (x) { return !NONE.test(x.trim()); }); });
+    [1, 2, 3].forEach(function (n) { var P = parts[n]; if (!P) return; ["good", "missed", "flags", "lift", "notes"].forEach(function (k) { P[k] = P[k].filter(function (x) { return !NONE.test(x.trim()); }); }); out.parts.push(P); });
+    out.partComments = out.parts.map(function (P) { return P.summary; });
+    out.sections.redFlags = []; out.parts.forEach(function (P, i) { P.flags.forEach(function (f) { out.sections.redFlags.push("Part " + (i + 1) + ": " + f); }); });
+    out.parseOk = !!out.verdict && Object.keys(out.scores).length === 6 && out.parts.length === 3;
     return out;
   }
 
@@ -599,28 +628,31 @@ textarea.input { resize: none; }
         (S.typing ? "" : "<h4>Measured from your recording</h4><table><tr><th></th><th>Time</th><th>Pace</th><th>First word</th><th>Silences &gt;4 s</th><th>Fillers</th><th>Hedges</th></tr>" +
         S.parts.map(function (P, k) { var m = P.metrics || {}; return "<tr><td>P" + (k + 1) + "</td><td>" + (P.elapsed != null ? fmt(P.elapsed) : "–") + "</td><td>" + (m.wpm ? m.wpm + " wpm" : "–") + "</td><td>" + (m.firstWordSec != null ? m.firstWordSec + " s" : "–") + "</td><td>" + (m.longPauses != null ? m.longPauses : "–") + "</td><td>" + (m.fillers == null ? "not measured" : m.fillers) + "</td><td>" + (m.hedges != null ? m.hedges : "–") + "</td></tr>"; }).join("") +
         '</table><p class="cite">Comfortable pace is roughly 110 to 170 words per minute. Delivery can move a score by one band at most.</p>');
-    } else if (f === "listening") {
-      if (!S.reveal) h = '<p class="none">' + (S.ctl ? "Shown once marking finishes." : "Not available for this attempt.") + "</p>";
-      else h = S.reveal.map(function (r) {
-        return "<h4>Part " + r.part + '</h4><p class="cite">' + esc(r.framework) + '</p><ul class="lp">' + r.points.map(function (x) { return '<li><span class="w ' + x.weight + '">' + (x.weight === "core" ? "core" : "extra") + "</span>" + esc(x.point) + (x.cite ? ' <span class="cite">(' + esc(x.cite) + ")</span>" : "") + "</li>"; }).join("") + "</ul>";
-      }).join("");
+    } else if (f === "dims") {
+      h = "<h4>Dimensions</h4>" + (p && Object.keys(p.scores).length ? '<div class="dim">' + DIMS.map(function (d) { var sc = p.scores[d[0]]; return sc ? "<b>V" + d[0] + '</b><span class="s" style="--lvl:' + lvlCol(sc.score) + '">' + sc.score + "</span><span>" + citeify(d[1] + " — " + sc.phrase) + "</span>" : ""; }).join("") + "</div>" : '<p class="none">' + (w || "Not available.") + "</p>") +
+        "<h4>Defensible alternatives credited</h4>" + list(sec.alternatives, "var(--s1)", w && !sec.alternatives ? w : "None noted.");
     } else if (f === "full") {
       h = S.raw ? "<pre>" + esc(S.raw) + "</pre>" : '<p class="none">' + (S.err ? esc(S.err) : "Waiting for the examiner…") + "</p>";
     } else {
       if (!S.raw && S.err) h = '<p class="none">' + esc(S.err) + '</p><p><button class="btn" type="button" id="retry">Try again</button></p>';
-      else if (!S.raw) h = '<p class="none">The examiner is reading your answers. Feedback streams in here.</p>';
-      else if (p && !p.parseOk && !S.ctl) h = '<p class="none">The scores could not be read automatically, so the full feedback is shown.</p><pre>' + esc(S.raw) + "</pre>";
+      else if (!S.raw) h = '<p class="none">The examiner is reading your answers. Feedback for each part streams in here.</p>';
+      else if (p && !p.parseOk && !S.ctl && !(p.parts && p.parts.length)) h = '<p class="none">The feedback could not be split by part automatically, so the full text is shown.</p><pre>' + esc(S.raw) + "</pre>";
       else {
-        h = "<h4>Dimensions</h4>" + (p && Object.keys(p.scores).length ? '<div class="dim">' + DIMS.map(function (d) { var sc = p.scores[d[0]]; return sc ? "<b>V" + d[0] + '</b><span class="s" style="--lvl:' + lvlCol(sc.score) + '">' + sc.score + "</span><span>" + citeify(d[1] + " — " + sc.phrase) + "</span>" : ""; }).join("") + "</div>" : '<p class="none">' + w + "</p>") +
-          "<h4>Each part</h4>" + (p && p.partComments.length ? "<ul>" + p.partComments.map(function (c, k) { return "<li><b>Part " + (k + 1) + ".</b> " + citeify(c) + "</li>"; }).join("") + "</ul>" : '<p class="none">' + (w || "None.") + "</p>") +
-          "<h4>Safety red flags</h4>" + list(sec.redFlags, "var(--s4)", w && !sec.redFlags ? w : "None identified.") +
-          "<h4>Top three to lift the score</h4>" + list(sec.lift, "var(--accent)", w && !sec.lift ? w : "Nothing further.") +
-          "<h4>Defensible alternatives credited</h4>" + list(sec.alternatives, "var(--s1)", w && !sec.alternatives ? w : "None noted.");
+        h = [0, 1, 2].map(function (k) {
+          var P = p && p.parts && p.parts[k], r = S.reveal && S.reveal[k];
+          var items = function (arr, cls, label) { return (arr || []).map(function (x) { return '<li class="' + cls + '"><span class="tag">' + label + "</span>" + citeify(x) + "</li>"; }).join(""); };
+          return '<div class="pc"><div class="pch"><b>Part ' + (k + 1) + '</b></div><p class="pcq">' + esc(S.scn.parts[k].prompt) + "</p>" +
+            (P ? '<p class="pcs">' + citeify(P.summary) + '</p><ul class="fl">' + items(P.flags, "flag", "Red flag") + items(P.good, "good", "Good") + items(P.missed, "miss", "Missed") + items(P.notes, "note", "Note") + items(P.lift, "lift", "To lift") + "</ul>"
+               : '<p class="none">' + (S.ctl ? "Waiting for the examiner…" : "No feedback for this part.") + "</p>") +
+            (r ? '<details class="lpd"><summary>What the examiners were listening for</summary><p class="cite">' + esc(r.framework) + '</p><ul class="lp">' + r.points.map(function (x) { return '<li><span class="w ' + x.weight + '">' + (x.weight === "core" ? "core" : "extra") + "</span>" + esc(x.point) + (x.cite ? ' <span class="cite">(' + esc(x.cite) + ")</span>" : "") + "</li>"; }).join("") + "</ul></details>" : "") +
+            "</div>";
+        }).join("") + (sec.alternatives && sec.alternatives.length ? "<h4>Defensible alternatives credited</h4>" + list(sec.alternatives, "var(--s1)", "") : "");
       }
     }
     var body = $("fbody"), atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
     body.innerHTML = h;
     if (f === "full" && S.ctl && atBottom) body.scrollTop = body.scrollHeight;
+    body.querySelectorAll(".pcq").forEach(function (el) { el.title = "Tap to expand"; el.onclick = function () { el.classList.toggle("open"); }; });
     var rt = $("retry"); if (rt) rt.onclick = function () { show("review"); renderReview(true); };
   }
   function plain() {
