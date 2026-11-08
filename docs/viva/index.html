@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FEX Viva</title>
+<meta name="description" content="Practise a RACS Vascular Fellowship Exam viva aloud: a three-part scenario, live transcription, and examiner feedback on safety, rationale, practice, clarity, adaptability and communication.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/fracs-tools.css">
+<style>
+/* Layout: one view at a time (Choose, Viva, Review, Report). Each view fits a phone screen; only its inner list or text scrolls. */
+html, body { height: 100%; }
+body { height: 100dvh; overflow: hidden; }
+.wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr); max-width: 860px; }
+.view { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+.fill { flex: 1 1 auto; min-height: 0; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row.sb { justify-content: space-between; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.mono { font-family: var(--f-mono); }
+.seg.small button { padding: 5px 10px; font-size: 12px; }
+.ghost { border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.ghost:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+.btn:disabled, .ghost:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.big { padding: 11px 18px; font-size: 14.5px; border-radius: 12px; }
+.btn.accent { background: var(--accent); color: #fff; }
+.link { border: 0; background: none; cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; padding: 2px; }
+.input { width: 100%; font: 14.5px/1.5 var(--f-body); color: var(--fg); background: var(--surface-2); border: 1.5px solid transparent; border-radius: 10px; padding: 9px 12px; outline: none; }
+.input:focus { border-color: var(--accent); }
+textarea.input { resize: none; }
+.notice { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+
+/* Header */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 10px; }
+.steps { display: flex; gap: 4px; font: 600 11.5px var(--f-body); color: var(--muted); }
+.steps span { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); }
+.steps span.on { background: var(--accent-soft); color: var(--fg); }
+.resetb { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1.5px solid var(--s4); background: color-mix(in oklab, var(--s4) 10%, var(--surface)); color: var(--s4); border-radius: 10px; padding: 6px 12px; font-weight: 600; font-size: 13px; }
+.resetb.confirm { background: var(--s4); color: var(--surface); }
+@media (max-width: 600px) { .steps { display: none; } .top { grid-template-columns: minmax(0, 1fr) auto; } h1 { font-size: 22px; } .top .sub { display: none; } }
+
+/* Choose */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.slist { display: grid; gap: 8px; align-content: start; padding: 2px; margin: -2px; }
+.scn { position: relative; text-align: left; cursor: pointer; border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px 10px 16px; display: grid; gap: 3px; }
+.scn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; border-radius: 12px 0 0 12px; background: var(--c); }
+.scn:hover { border-color: color-mix(in oklab, var(--c) 55%, var(--line)); }
+.scn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.scn .t { font: 700 15px/1.25 var(--f-display); }
+.scn .m { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.scn .m b { font-weight: 600; color: var(--fg); }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opt { background: var(--surface-2); border-radius: 12px; padding: 9px 11px; display: grid; gap: 6px; }
+.opt .h { font: 600 12px var(--f-body); color: var(--muted); }
+.sh { display: none; }
+@media (max-width: 600px) {
+  .opts { gap: 8px; } .opt .muted { display: none; } .opt { padding: 8px 9px; }
+  .filters { flex-wrap: nowrap; } .lg { display: none; } .sh { display: inline; } #random { padding: 6px 9px; }
+  .scn { padding: 8px 10px 8px 14px; } .scn .t { font-size: 14px; }
+  .notice { font-size: 10.5px; }
+}
+
+/* Viva */
+.progress { display: flex; gap: 6px; }
+.progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.progress i.done { background: var(--s1); } .progress i.on { background: var(--accent); }
+.ctx { display: grid; gap: 4px; }
+.ctx p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.ctx p.open { -webkit-line-clamp: unset; display: block; }
+.ctx p b { font-weight: 600; }
+.prompt { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; }
+.prompt .k { font: 600 11.5px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.prompt .q { font: 600 17px/1.4 var(--f-display); margin-top: 4px; }
+.prompt .q.long { font: 500 15px/1.5 var(--f-body); }
+.typing .meter { display: none; }
+.clockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.clock { font: 500 26px var(--f-mono); min-width: 84px; }
+.clock.low { color: var(--s4); }
+.rec { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.rec .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--s4); box-shadow: 0 0 0 0 color-mix(in oklab, var(--s4) 50%, transparent); animation: ping 1.6s infinite; }
+.rec.idle .dot { background: var(--muted); animation: none; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--s4) 45%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.meter { width: 70px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--s1); transition: width .08s linear; }
+.live { background: var(--surface-2); border-radius: 12px; padding: 11px 13px; font-size: 15px; line-height: 1.55; }
+.live .interim { color: var(--muted); }
+.live .ph { color: var(--muted); font-size: 13.5px; }
+.txs { display: flex; gap: 6px; flex-wrap: wrap; }
+.txs span { font: 500 11.5px var(--f-mono); padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.txs span.ok { color: var(--s1); } .txs span.bad { color: var(--s4); }
+
+/* Review */
+.parts { display: grid; gap: 12px; align-content: start; }
+.rpart { display: grid; gap: 6px; }
+.rpart .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.rpart .h b { font: 700 14px var(--f-display); }
+.rpart .pq { font-size: 12.5px; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.rpart .pq.open { -webkit-line-clamp: unset; display: block; }
+.rpart textarea { min-height: 96px; }
+.mx { font: 500 11.5px var(--f-mono); color: var(--muted); }
+
+/* Report */
+.hero2 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.vbadge { font: 700 22px var(--f-display); padding: 10px 14px; border-radius: 14px; background: color-mix(in oklab, var(--vc) 14%, var(--surface)); color: var(--vc); min-width: 132px; text-align: center; }
+.vrat { font-size: 13.5px; line-height: 1.45; }
+.six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.six .stat { background: var(--surface-2); border-radius: 10px; padding: 7px 9px; display: grid; gap: 2px; }
+.six .stat .k { font: 600 11px var(--f-body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.six .stat .v { font: 700 20px var(--f-display); color: var(--lvl, var(--fg)); }
+@media (max-width: 600px) { .six { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .hero2 { grid-template-columns: minmax(0, 1fr); gap: 8px; } .vbadge { font-size: 19px; padding: 8px; } }
+.fsub { flex: none; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.fsub::-webkit-scrollbar { display: none; }
+.fsub button { white-space: nowrap; }
+.fsub button .n { font: 500 11px var(--f-mono); color: var(--s4); margin-left: 3px; }
+.fbody { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+.fbody h4 { margin: 12px 0 4px; font: 600 12px var(--f-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.fbody h4:first-child { margin-top: 0; }
+.fbody ul { margin: 0; padding-left: 18px; }
+.fbody li { margin: 3px 0; }
+.fbody li::marker { color: var(--lc, var(--muted)); }
+.fbody p { margin: 4px 0; }
+.fbody .cite { color: var(--muted); font-size: 12.5px; }
+.fbody .none { color: var(--muted); }
+.fbody pre { margin: 0; white-space: pre-wrap; font: 13px/1.5 var(--f-body); }
+.fbody .dim { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 10px; align-items: baseline; }
+.fbody .dim b { font: 500 12px var(--f-mono); color: var(--muted); }
+.fbody .dim span.s { font-weight: 700; color: var(--lvl); }
+.fbody table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.fbody th, .fbody td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.fbody th { color: var(--muted); font-weight: 600; }
+.lp .w { font: 500 10.5px var(--f-mono); padding: 1px 5px; border-radius: 5px; margin-right: 4px; background: var(--surface); color: var(--muted); }
+.lp .w.core { color: var(--accent); }
+.thinking { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+.thinking i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out; }
+.thinking i:nth-child(2) { animation-delay: .2s; } .thinking i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1><span class="w">FEX</span> Viva</h1>
+      <span class="sub">Oral examiner, first-year-consultant standard</span>
+    </div>
+    <div class="steps" aria-hidden="true"><span data-s="choose">Choose</span><span data-s="viva">Viva</span><span data-s="review">Review</span><span data-s="report">Report</span></div>
+    <button class="resetb" id="reset" type="button" title="Start again"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="reset-t">Reset</span></button>
+  </header>
+
+  <!-- Choose -->
+  <section class="panel view" data-view="choose" aria-label="Choose a scenario">
+    <div class="filters">
+      <div class="seg small" role="group" aria-label="Segment" id="segf">
+        <button type="button" data-seg="" aria-pressed="true">All</button>
+        <button type="button" data-seg="advanced-operative" aria-pressed="false"><span class="lg">Adv operative</span><span class="sh">Adv op</span></button>
+        <button type="button" data-seg="operative-technique" aria-pressed="false"><span class="lg">Op technique</span><span class="sh">Op tech</span></button>
+        <button type="button" data-seg="clinical-decision-making" aria-pressed="false">CDM</button>
+      </div>
+      <button class="ghost" id="random" type="button" aria-label="Random scenario"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="5.5" r="1.1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/></svg><span class="lg">Random</span></button>
+    </div>
+    <div class="slist scroll fill" id="slist" role="list"></div>
+    <div class="opts">
+      <div class="opt"><span class="h">Timing</span>
+        <div class="seg small" role="group" aria-label="Timing" id="modef">
+          <button type="button" data-mode="timed" aria-pressed="true">Timed</button>
+          <button type="button" data-mode="manual" aria-pressed="false">Manual</button>
+        </div>
+        <span class="muted" id="mode-d"></span>
+      </div>
+      <div class="opt"><span class="h">Examiner</span>
+        <div class="seg small" role="group" aria-label="Examiner voice" id="voicef">
+          <button type="button" data-voice="1" aria-pressed="true"><span class="lg">Reads aloud</span><span class="sh">Voice</span></button>
+          <button type="button" data-voice="0" aria-pressed="false"><span class="lg">Text only</span><span class="sh">Text</span></button>
+        </div>
+        <span class="muted" id="input-d"></span>
+      </div>
+    </div>
+    <div class="row sb">
+      <span class="muted" id="quota"></span>
+      <button class="btn big accent" id="start" type="button" disabled>Start viva</button>
+    </div>
+    <p class="notice">Your voice is sent to a transcription service and is not stored. Transcripts and feedback are saved anonymously to improve the examiner. No names are recorded.</p>
+  </section>
+
+  <!-- Viva -->
+  <section class="panel view" data-view="viva" aria-label="Viva in progress" hidden>
+    <div class="progress" id="prog"><i></i><i></i><i></i></div>
+    <div class="ctx" id="ctx"></div>
+    <div class="prompt" aria-live="polite"><div class="k" id="pk">Part 1 of 3</div><div class="q" id="pq"></div></div>
+    <div class="clockrow">
+      <span class="clock" id="clock">0:00</span>
+      <span class="rec idle" id="rec"><span class="dot"></span><span id="rec-t">Ready</span><span class="meter"><i id="lvl"></i></span></span>
+    </div>
+    <div class="live scroll fill" id="live" aria-live="off"></div>
+    <textarea class="input fill" id="typed" hidden placeholder="Type your answer to this part." aria-label="Your answer"></textarea>
+    <div class="row sb">
+      <div class="txs" id="txs"></div>
+      <div class="row"><button class="ghost" id="skipread" type="button" hidden>Skip reading</button><button class="btn big" id="next" type="button">Done, next part</button></div>
+    </div>
+  </section>
+
+  <!-- Review -->
+  <section class="panel view" data-view="review" aria-label="Review your transcript" hidden>
+    <div class="row sb"><b style="font:700 16px var(--f-display)" id="rv-title"></b><span class="muted" id="rv-state"></span></div>
+    <p class="notice" style="font-size:12.5px">Fix anything the transcription misheard. Change words, not your answer: the examiner marks what you said.</p>
+    <div class="parts scroll fill" id="rparts"></div>
+    <div class="row sb"><span class="muted" id="quota2"></span><button class="btn big accent" id="mark" type="button" disabled>Mark my viva</button></div>
+  </section>
+
+  <!-- Report -->
+  <section class="panel view" data-view="report" aria-label="Examiner feedback" hidden>
+    <div class="hero2"><div class="vbadge" id="vbadge" style="--vc:var(--s5)">Marking</div><div class="vrat" id="vrat"></div></div>
+    <div class="six" id="six"></div>
+    <div class="row sb" style="flex-wrap:nowrap">
+      <div class="seg small fsub" role="tablist" id="fsub">
+        <button type="button" role="tab" data-f="summary" aria-selected="true">Summary<span class="n" id="nflags"></span></button>
+        <button type="button" role="tab" data-f="listening" aria-selected="false">Listening for</button>
+        <button type="button" role="tab" data-f="delivery" aria-selected="false">Delivery</button>
+        <button type="button" role="tab" data-f="answer" aria-selected="false">Your answer</button>
+        <button type="button" role="tab" data-f="full" aria-selected="false">Full text</button>
+      </div>
+    </div>
+    <div class="fbody scroll fill" id="fbody"></div>
+    <div class="row sb">
+      <span class="muted" id="ftext"></span>
+      <div class="row"><button class="ghost" id="copyfb" type="button" disabled>Copy</button><button class="ghost" id="dlword" type="button" disabled>Word</button><button class="btn" id="again" type="button">Another scenario</button></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="sr" aria-live="polite"></div>
+
+<script src="../assets/fracs-tools.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API = LOCAL ? (new URLSearchParams(location.search).get("api") || "http://localhost:3000") : "https://fex-marker-api.vercel.app";
+  var MANUAL_CAP = 480; // a part in manual mode stops recording at 8 minutes
+  var SEG = { "advanced-operative": ["Advanced Operative", "var(--s3)"], "operative-technique": ["Operative Technique", "var(--s2)"], "clinical-decision-making": ["Clinical Decision Making", "var(--s1)"] };
+  var DIMS = [["1", "Safety"], ["2", "Rationale"], ["3", "Practice"], ["4", "Clarity"], ["5", "Adaptability"], ["6", "Communication"]];
+  var VCOL = { PASS: "var(--s1)", BORDERLINE: "var(--s2)", FAIL: "var(--s4)" };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var words = function (s) { var m = String(s || "").trim().match(/\S+/g); return m ? m.length : 0; };
+  var fmt = function (sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+  var lvlCol = function (n) { return n >= 4 ? "var(--s1)" : n === 3 ? "var(--s1)" : n === 2 ? "var(--s2)" : "var(--s4)"; };
+
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  var S;
+  function fresh() {
+    S = { bank: S ? S.bank : [], seg: S ? S.seg : "", mode: S ? S.mode : "timed", voice: S ? S.voice : true, scn: null,
+          part: 0, parts: [], typing: !CAN_REC, stream: null, rec: null, sr: null, srOn: false, t0: 0, tick: null, speaking: false,
+          raw: "", parsed: null, reveal: null, ctl: null, err: null, sub: "summary", markedAt: null };
+  }
+  fresh();
+
+  /* ---------- views ---------- */
+  var VIEW = "choose";
+  function show(v) {
+    VIEW = v;
+    document.querySelectorAll(".view").forEach(function (el) { el.hidden = el.dataset.view !== v; });
+    document.querySelectorAll(".steps span").forEach(function (s) { s.classList.toggle("on", s.dataset.s === v); });
+  }
+
+  /* ---------- choose ---------- */
+  fetch("bank.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (b) { S.bank = b.scenarios || []; renderList(); })
+    .catch(function () { $("slist").innerHTML = '<p class="muted">The scenario bank could not be loaded. Refresh to try again.</p>'; });
+  function filtered() { return S.bank.filter(function (s) { return !S.seg || s.segment === S.seg; }); }
+  function budget(s) { return s.parts.reduce(function (a, p) { return a + p.budgetSec; }, 0); }
+  function renderList() {
+    $("slist").innerHTML = filtered().map(function (s) {
+      var g = SEG[s.segment] || ["", "var(--s5)"], src = /^WAVE/.test(s.source) ? "WAVE 2026" : "New case";
+      return '<button class="scn" role="listitem" type="button" data-id="' + esc(s.id) + '" aria-pressed="' + (S.scn && S.scn.id === s.id) + '" style="--c:' + g[1] + '">' +
+        '<span class="t">' + esc(s.title) + '</span><span class="m"><b>' + esc(g[0]) + "</b><span>" + esc(s.topic || "") + "</span><span>" + src + "</span><span>" + Math.round(budget(s) / 60) + " min</span></span></button>";
+    }).join("");
+    $("slist").querySelectorAll(".scn").forEach(function (b) { b.addEventListener("click", function () { pick(b.dataset.id); }); });
+    renderOpts();
+  }
+  function pick(id) {
+    S.scn = S.bank.filter(function (s) { return s.id === id; })[0] || null;
+    $("slist").querySelectorAll(".scn").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id); });
+    renderOpts();
+  }
+  function renderOpts() {
+    $("start").disabled = !S.scn;
+    var s = S.scn;
+    $("mode-d").textContent = S.mode === "timed"
+      ? (s ? "Parts of " + s.parts.map(function (p) { return fmt(p.budgetSec); }).join(", ") + ", then the examiner moves on." : "Each part has its own time, then the examiner moves on.")
+      : "No clock pressure. Move on when you are ready.";
+    $("input-d").textContent = CAN_REC ? (Rec ? "You answer aloud; your words appear as you speak." : "You answer aloud; this browser shows text after each part.") : "This browser cannot record, so you will type your answers.";
+  }
+  $("segf").querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () {
+    S.seg = b.dataset.seg; $("segf").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); renderList();
+  }); });
+  $("modef").querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () {
+    S.mode = b.dataset.mode; $("modef").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); renderOpts();
+  }); });
+  $("voicef").querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () {
+    S.voice = b.dataset.voice === "1"; $("voicef").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+  }); });
+  $("random").addEventListener("click", function () { var l = filtered(); if (l.length) { pick(l[Math.floor(Math.random() * l.length)].id); var el = $("slist").querySelector('[aria-pressed="true"]'); if (el) el.scrollIntoView({ block: "nearest" }); } });
+  function loadQuota() {
+    fetch(API + "/api/viva-quota", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (q) {
+      var t = q.remainingIp == null ? "" : q.remainingIp + " of " + q.capIp + " marks left today";
+      $("quota").textContent = t; $("quota2").textContent = t;
+    }).catch(function () {});
+  }
+  loadQuota();
+
+  /* ---------- start: microphone ---------- */
+  $("start").addEventListener("click", function () {
+    if (!S.scn) return;
+    S.parts = S.scn.parts.map(function () { return { live: "", interim: "", typed: "", blob: null, tx: "idle", transcript: "", metrics: null, edited: false, elapsed: null }; });
+    S.part = 0;
+    if (S.typing) { begin(); return; }
+    $("start").disabled = true; $("start").textContent = "Allowing microphone…";
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (st) {
+      S.stream = st; meter(st); begin();
+    }).catch(function () {
+      S.typing = true; FT.toast("Microphone blocked. You can type your answers instead."); begin();
+    }).then(function () { $("start").textContent = "Start viva"; renderOpts(); });
+  });
+  function meter(st) {
+    try {
+      var ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(), d = new Uint8Array(256);
+      ac.createMediaStreamSource(st).connect(an); an.fftSize = 512; S.ac = ac;
+      (function loop() {
+        if (!S.stream) return;
+        an.getByteTimeDomainData(d); var m = 0; for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128));
+        $("lvl").style.width = Math.min(100, m * 1.6) + "%"; requestAnimationFrame(loop);
+      })();
+    } catch (e) {}
+  }
+
+  /* ---------- viva ---------- */
+  function begin() { show("viva"); runPart(0); }
+  function runPart(i) {
+    S.part = i; var p = S.scn.parts[i];
+    $("prog").querySelectorAll("i").forEach(function (el, k) { el.className = k < i ? "done" : k === i ? "on" : ""; });
+    $("ctx").innerHTML = S.scn.parts.slice(0, i).map(function (q, k) { return "<p><b>Part " + (k + 1) + ".</b> " + esc(q.prompt) + "</p>"; }).join("");
+    $("pk").textContent = "Part " + (i + 1) + " of 3 · " + (SEG[S.scn.segment] || [""])[0];
+    $("pq").textContent = p.prompt; $("pq").classList.toggle("long", words(p.prompt) > 40);
+    $("ctx").querySelectorAll("p").forEach(function (el) { el.title = "Tap to expand"; el.onclick = function () { el.classList.toggle("open"); }; });
+    $("rec").classList.toggle("typing", S.typing);
+    $("next").textContent = i < 2 ? "Done, next part" : "Finish";
+    $("next").disabled = true;
+    $("typed").hidden = !S.typing; $("live").hidden = S.typing; $("typed").value = "";
+    $("clock").textContent = S.mode === "timed" ? fmt(p.budgetSec) : "0:00"; $("clock").classList.remove("low");
+    renderLive(); renderTx();
+    setRec(false, S.voice && "speechSynthesis" in window ? "Examiner speaking" : "Ready");
+    if (S.voice && "speechSynthesis" in window) speak(p.prompt, function () { startAnswer(); });
+    else startAnswer();
+  }
+  function speak(text, done) {
+    var called = false, finish = function () { if (called) return; called = true; S.speaking = false; $("skipread").hidden = true; done(); };
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+      var v = vs.filter(function (x) { return /en-AU/i.test(x.lang); })[0] || vs.filter(function (x) { return /en-GB/i.test(x.lang); })[0] || vs.filter(function (x) { return /^en/i.test(x.lang); })[0];
+      if (v) u.voice = v; u.lang = v ? v.lang : "en-AU"; u.rate = 1;
+      u.onend = finish; u.onerror = finish;
+      S.speaking = true; $("skipread").hidden = false; $("skipread").onclick = function () { speechSynthesis.cancel(); finish(); };
+      speechSynthesis.speak(u);
+      setTimeout(function () { if (!speechSynthesis.speaking && !called) finish(); }, 1500); // some browsers never fire onend
+      setTimeout(function () { if (!called) { speechSynthesis.cancel(); finish(); } }, Math.max(8, words(text) * 0.6 + 4) * 1000); // or hang mid-utterance
+    } catch (e) { finish(); }
+  }
+  function setRec(on, label) { $("rec").classList.toggle("idle", !on); $("rec-t").textContent = label; }
+  function startAnswer() {
+    var i = S.part, P = S.parts[i];
+    $("next").disabled = false;
+    S.t0 = Date.now();
+    clearInterval(S.tick); S.tick = setInterval(tick, 250);
+    if (S.typing) { setRec(false, "Typing"); $("typed").focus(); return; }
+    var chunks = [], mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0];
+    try { S.rec = new MediaRecorder(S.stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }); }
+    catch (e) { S.rec = new MediaRecorder(S.stream); }
+    S.rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    S.rec.onstop = function () { P.blob = new Blob(chunks, { type: (S.rec && S.rec.mimeType) || mime || "audio/webm" }); transcribe(i); };
+    S.rec.start(1000);
+    setRec(true, "Recording");
+    startRecognition(P);
+  }
+  function startRecognition(P) {
+    if (!Rec) { renderLive(); return; }
+    try {
+      var r = new Rec(); r.lang = "en-AU"; r.continuous = true; r.interimResults = true;
+      r.onresult = function (e) {
+        var fin = "", interim = "";
+        for (var k = e.resultIndex; k < e.results.length; k++) { var t = e.results[k][0].transcript; if (e.results[k].isFinal) fin += t + " "; else interim += t; }
+        if (fin) P.live = (P.live + " " + fin).replace(/\s+/g, " ").trim();
+        P.interim = interim; renderLive();
+      };
+      r.onend = function () { if (S.srOn) try { r.start(); } catch (e) {} }; // Chrome stops after silence; keep listening
+      r.onerror = function (e) { if (e.error === "not-allowed" || e.error === "service-not-allowed") S.srOn = false; };
+      S.sr = r; S.srOn = true; r.start();
+    } catch (e) { S.sr = null; }
+  }
+  function stopRecognition() { S.srOn = false; if (S.sr) try { S.sr.stop(); } catch (e) {} S.sr = null; }
+  function renderLive() {
+    var P = S.parts[S.part]; if (!P) return;
+    var el = $("live"), atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
+    if (!P.live && !P.interim) el.innerHTML = '<span class="ph">' + (Rec ? "Your words appear here as you speak." : "Recording. This browser does not show live text; your answer is transcribed when you finish the part.") + "</span>";
+    else el.innerHTML = esc(P.live) + (P.interim ? ' <span class="interim">' + esc(P.interim) + "</span>" : "");
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  }
+  function tick() {
+    var p = S.scn.parts[S.part], e = (Date.now() - S.t0) / 1000;
+    if (S.mode === "timed") {
+      var left = p.budgetSec - e; $("clock").textContent = fmt(left); $("clock").classList.toggle("low", left <= 30);
+      if (left <= 0) { FT.toast("Time. The examiner moves on."); endPart(); }
+    } else {
+      $("clock").textContent = fmt(e);
+      if (e >= MANUAL_CAP) { FT.toast("Eight minutes on this part. Moving on."); endPart(); }
+    }
+  }
+  $("next").addEventListener("click", function () { if (!$("next").disabled) endPart(); });
+  function endPart() {
+    var i = S.part, P = S.parts[i];
+    clearInterval(S.tick); $("next").disabled = true;
+    if (S.speaking) { speechSynthesis.cancel(); }
+    P.elapsed = S.t0 ? Math.round((Date.now() - S.t0) / 1000) : 0;
+    if (S.typing) { P.typed = $("typed").value.trim(); P.transcript = P.typed; P.tx = "typed"; }
+    else { stopRecognition(); if (P.interim) { P.live = (P.live + " " + P.interim).trim(); P.interim = ""; } if (S.rec && S.rec.state !== "inactive") S.rec.stop(); S.rec = null; }
+    setRec(false, "Saved");
+    renderTx();
+    if (i < 2) runPart(i + 1); else toReview();
+  }
+
+  /* ---------- transcription ---------- */
+  function transcribe(i) {
+    var P = S.parts[i]; if (!P.blob) return;
+    P.tx = "working"; renderTx(); renderReview();
+    fetch(API + "/api/transcribe?scenario=" + encodeURIComponent(S.scn.id) + "&part=" + (i + 1), { method: "POST", headers: { "Content-Type": P.blob.type || "audio/webm" }, body: P.blob })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
+      .then(function (j) {
+        P.transcript = (j.transcript || "").trim() || P.live; P.metrics = j.metrics || null; P.tx = j.transcript ? "done" : (j.empty ? "empty" : "fallback");
+      })
+      .catch(function (j) { P.transcript = P.live; P.tx = "fallback"; P.txErr = j && j.error && j.error.message; })
+      .then(function () { renderTx(); renderReview(); });
+  }
+  function renderTx() {
+    var L = { idle: "", working: "transcribing", done: "transcribed", fallback: "live text kept", empty: "no speech", typed: "typed" };
+    $("txs").innerHTML = S.parts.map(function (P, k) {
+      if (!L[P.tx]) return "";
+      return '<span class="' + (P.tx === "done" || P.tx === "typed" ? "ok" : P.tx === "fallback" || P.tx === "empty" ? "bad" : "") + '">P' + (k + 1) + " " + L[P.tx] + "</span>";
+    }).join("");
+  }
+
+  /* ---------- review ---------- */
+  function releaseMic() {
+    if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+    if (S.ac) { try { S.ac.close(); } catch (e) {} S.ac = null; }
+  }
+  function toReview() { releaseMic(); show("review"); $("rv-title").textContent = S.scn.title; renderReview(true); }
+  function renderReview(build) {
+    if (VIEW !== "review") return;
+    var box = $("rparts");
+    if (build || !box.children.length) {
+      box.innerHTML = S.parts.map(function (P, k) {
+        return '<div class="rpart"><div class="h"><b>Part ' + (k + 1) + '</b><span class="mx" id="mx' + k + '"></span></div><p class="pq">' + esc(S.scn.parts[k].prompt) + '</p><textarea class="input" id="ta' + k + '" spellcheck="true" aria-label="Part ' + (k + 1) + ' transcript"></textarea><span class="mx" id="st' + k + '"></span></div>';
+      }).join("");
+      box.querySelectorAll(".pq").forEach(function (el) { el.title = "Tap to expand"; el.onclick = function () { el.classList.toggle("open"); }; });
+      S.parts.forEach(function (P, k) { $("ta" + k).addEventListener("input", function () { P.transcript = this.value; P.edited = true; updateMark(); }); });
+    }
+    S.parts.forEach(function (P, k) {
+      var ta = $("ta" + k);
+      if (P.tx === "working") { ta.value = P.live; ta.disabled = true; }
+      else { ta.disabled = false; if (!P.edited) ta.value = P.transcript; }
+      $("st" + k).textContent = P.tx === "working" ? "Cleaning up the transcript…" : P.tx === "done" ? "Transcribed from your recording" : P.tx === "fallback" ? "Clean-up failed" + (P.txErr ? " (" + P.txErr + ")" : "") + "; showing your live text" : P.tx === "empty" ? "No speech was detected" : P.tx === "typed" ? "Typed" : "";
+      var m = P.metrics; $("mx" + k).textContent = (P.elapsed != null ? fmt(P.elapsed) : "") + (m && m.wpm ? " · " + m.wpm + " wpm" : "");
+    });
+    var busy = S.parts.some(function (P) { return P.tx === "working"; });
+    $("rv-state").textContent = busy ? "Transcribing…" : "Ready to mark";
+    updateMark();
+  }
+  function updateMark() {
+    var busy = S.parts.some(function (P) { return P.tx === "working"; });
+    var n = S.parts.reduce(function (a, P) { return a + words(P.transcript); }, 0);
+    $("mark").disabled = busy || n < 25 || !!S.ctl;
+  }
+
+  /* ---------- mark + stream ---------- */
+  $("mark").addEventListener("click", function () {
+    if ($("mark").disabled) return;
+    var body = { scenarioId: S.scn.id, mode: S.mode, parts: S.parts.map(function (P) { return { transcript: P.transcript.trim(), edited: P.edited, elapsedSec: P.elapsed, metrics: P.metrics }; }) };
+    S.raw = ""; S.parsed = null; S.err = null; S.reveal = null; S.ctl = new AbortController(); S.markedAt = new Date(); S.started = Date.now();
+    updateMark(); show("report"); setSub("summary"); renderHero(); renderSix();
+    $("copyfb").disabled = true; $("dlword").disabled = true;
+    var tk = setInterval(function () { if (!S.raw && S.ctl) $("ftext").textContent = Math.round((Date.now() - S.started) / 1000) + " s"; }, 1000);
+    fetch(API + "/api/viva-mark", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: S.ctl.signal })
+      .then(function (r) {
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw { api: true, message: (j.error && j.error.message) || "The examiner is unavailable right now." }; });
+        return readSSE(r.body.getReader());
+      })
+      .catch(function (e) { if (e && e.name === "AbortError") return; failed(e && e.api ? e.message : "Could not reach the examiner. Check your connection. Your transcript is kept."); })
+      .then(function () { clearInterval(tk); S.ctl = null; loadQuota(); renderHero(); renderBody(); updateMark(); });
+  });
+  function failed(msg) { S.err = msg; renderHero(); renderBody(); }
+  function readSSE(reader) {
+    var dec = new TextDecoder(), buf = "", pending = 0;
+    function handle(ev, d) {
+      if (ev === "status") $("ftext").textContent = "Thinking · " + d.seconds + " s";
+      else if (ev === "text") {
+        S.raw += d.t;
+        if (!pending) pending = requestAnimationFrame(function () { pending = 0; S.parsed = parseViva(S.raw); renderHero(); renderSix(); renderBody(); $("ftext").textContent = "Writing feedback"; });
+      }
+      else if (ev === "summary") { if (d.parseOk || !S.parsed || !S.parsed.parseOk) S.parsed = { verdict: d.verdict, rationale: d.rationale || "", scores: d.scores || {}, partComments: d.partComments || [], sections: d.sections || {}, parseOk: d.parseOk }; }
+      else if (ev === "reveal") { S.reveal = d.parts; }
+      else if (ev === "done") { $("ftext").textContent = "Marked in " + Math.round(d.ms / 1000) + " s"; $("copyfb").disabled = false; $("dlword").disabled = false; renderHero(); renderSix(); renderBody(); }
+      else if (ev === "error") failed(d.message);
+    }
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { if (!S.parsed && !S.err) failed("The connection closed before any feedback arrived. Your transcript is kept. Try again."); return; }
+        buf += dec.decode(r.value, { stream: true });
+        var i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          var chunk = buf.slice(0, i), ev = "message", data = ""; buf = buf.slice(i + 2);
+          chunk.split("\n").forEach(function (l) { if (l.indexOf("event:") === 0) ev = l.slice(6).trim(); else if (l.indexOf("data:") === 0) data += l.slice(5).trim(); });
+          if (data) { try { handle(ev, JSON.parse(data)); } catch (e) {} }
+        }
+        return pump();
+      });
+    }
+    return pump();
+  }
+  /* Parser: keep in step with parseViva in fex-marker-api/lib/viva.ts. */
+  function parseViva(raw) {
+    var text = raw.replace(/\*\*/g, "").replace(/\r/g, ""), out = { verdict: null, rationale: "", scores: {}, partComments: [], sections: {}, parseOk: false };
+    var v = text.match(/^\s*VERDICT:\s*(PASS|BORDERLINE|FAIL)\b\s*(?:[—–-]+\s*)?(.*)$/m);
+    if (v) { out.verdict = v[1]; out.rationale = v[2].trim(); }
+    var re = /^\s*V([1-6])\b[^\n]*?\b([1-4])\s*\/\s*4\s*(?:[—–-]+\s*(.*))?$/gm, m;
+    while ((m = re.exec(text))) out.scores[m[1]] = { score: +m[2], phrase: (m[3] || "").trim() };
+    var KEYS = [[/^Part comments\s*:/i, "parts"], [/^Safety red flags\s*:/i, "redFlags"], [/^Defensible alternatives credited\s*:/i, "alternatives"], [/^Top three to lift the score\s*:/i, "lift"], [/^Delivery coaching\s*:/i, "delivery"]];
+    var cur = null;
+    text.split("\n").forEach(function (line) {
+      var s = line.trim();
+      if (/^Citations:/i.test(s)) { cur = null; return; }
+      var hit = KEYS.filter(function (k) { return k[0].test(s); })[0];
+      if (hit) { cur = hit[1]; out.sections[cur] = []; var rest = s.replace(hit[0], "").trim(); if (rest) out.sections[cur].push(rest.replace(/^[-•]\s*/, "")); return; }
+      if (!cur || !s) return;
+      if (/^(VERDICT|Segment|Dimension scores)\b/i.test(s) || /^V[1-6]\b/.test(s)) { cur = null; return; }
+      if (/^[-•]\s+/.test(s)) out.sections[cur].push(s.replace(/^[-•]\s+/, ""));
+      else if (out.sections[cur].length) out.sections[cur][out.sections[cur].length - 1] += " " + s;
+      else out.sections[cur].push(s);
+    });
+    Object.keys(out.sections).forEach(function (k) { out.sections[k] = out.sections[k].filter(function (x) { return !/^(none( identified)?|delivery did not affect the marks)\.?$/i.test(x.trim()); }); });
+    out.partComments = (out.sections.parts || []).map(function (x) { return x.replace(/^Part\s*\d\s*:\s*/i, ""); });
+    delete out.sections.parts;
+    out.parseOk = !!out.verdict && Object.keys(out.scores).length === 6 && out.partComments.length === 3;
+    return out;
+  }
+
+  /* ---------- report ---------- */
+  function renderHero() {
+    var p = S.parsed, b = $("vbadge");
+    if (p && p.verdict) { b.style.setProperty("--vc", VCOL[p.verdict]); b.textContent = p.verdict; $("vrat").textContent = p.rationale ? p.rationale.charAt(0).toUpperCase() + p.rationale.slice(1) : ""; $("sr").textContent = "Verdict: " + p.verdict; }
+    else if (S.err) { b.style.setProperty("--vc", "var(--s5)"); b.textContent = "Not marked"; $("vrat").textContent = S.err; }
+    else { b.style.setProperty("--vc", "var(--s5)"); b.innerHTML = 'Marking<span class="thinking"><i></i><i></i><i></i></span>'; $("vrat").textContent = "Two consultant examiners are reading your three answers against the marking scheme. Usually under a minute."; }
+  }
+  function renderSix() {
+    var p = S.parsed;
+    $("six").innerHTML = DIMS.map(function (d) {
+      var sc = p && p.scores[d[0]];
+      return '<div class="stat" title="' + esc(sc ? sc.phrase : "") + '" style="--lvl:' + (sc ? lvlCol(sc.score) : "var(--muted)") + '"><div class="k">V' + d[0] + " " + d[1] + '</div><div class="v">' + (sc ? sc.score + '<span class="muted">/4</span>' : "–") + "</div></div>";
+    }).join("");
+  }
+  function citeify(s) { return esc(s).replace(/\(([^()]*(?:Rutherford|ESVS|KDOQI|IWGDF|MET|Wind|BASIL|BEST|Ch \d|Rec )[^()]*)\)/g, '<span class="cite">($1)</span>'); }
+  function list(items, color, empty) {
+    if (!items || !items.length) return '<p class="none">' + empty + "</p>";
+    return '<ul style="--lc:' + color + '">' + items.map(function (x) { return "<li>" + citeify(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function setSub(f) { S.sub = f; $("fsub").querySelectorAll("[data-f]").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.f === f); }); renderBody(); $("fbody").scrollTop = 0; }
+  $("fsub").querySelectorAll("[data-f]").forEach(function (b) { b.addEventListener("click", function () { setSub(b.dataset.f); }); });
+  function renderBody() {
+    var p = S.parsed, sec = p ? p.sections : {}, f = S.sub, h = "", w = S.ctl ? "Waiting for the examiner…" : null;
+    $("nflags").textContent = (sec.redFlags || []).length || "";
+    if (f === "answer") {
+      h = S.parts.map(function (P, k) { return "<h4>Part " + (k + 1) + "</h4><p class=\"cite\">" + esc(S.scn.parts[k].prompt) + "</p><p>" + (esc(P.transcript) || '<span class="none">No answer</span>') + "</p>"; }).join("");
+    } else if (f === "delivery") {
+      h = "<h4>Coaching</h4>" + list(sec.delivery, "var(--s5)", w || (S.typing ? "Typed answers have no delivery measures." : "Delivery did not affect the marks.")) +
+        (S.typing ? "" : "<h4>Measured from your recording</h4><table><tr><th></th><th>Time</th><th>Pace</th><th>First word</th><th>Silences &gt;4 s</th><th>Fillers</th><th>Hedges</th></tr>" +
+        S.parts.map(function (P, k) { var m = P.metrics || {}; return "<tr><td>P" + (k + 1) + "</td><td>" + (P.elapsed != null ? fmt(P.elapsed) : "–") + "</td><td>" + (m.wpm ? m.wpm + " wpm" : "–") + "</td><td>" + (m.firstWordSec != null ? m.firstWordSec + " s" : "–") + "</td><td>" + (m.longPauses != null ? m.longPauses : "–") + "</td><td>" + (m.fillers == null ? "not measured" : m.fillers) + "</td><td>" + (m.hedges != null ? m.hedges : "–") + "</td></tr>"; }).join("") +
+        '</table><p class="cite">Comfortable pace is roughly 110 to 170 words per minute. Delivery can move a score by one band at most.</p>');
+    } else if (f === "listening") {
+      if (!S.reveal) h = '<p class="none">' + (S.ctl ? "Shown once marking finishes." : "Not available for this attempt.") + "</p>";
+      else h = S.reveal.map(function (r) {
+        return "<h4>Part " + r.part + '</h4><p class="cite">' + esc(r.framework) + '</p><ul class="lp">' + r.points.map(function (x) { return '<li><span class="w ' + x.weight + '">' + (x.weight === "core" ? "core" : "extra") + "</span>" + esc(x.point) + (x.cite ? ' <span class="cite">(' + esc(x.cite) + ")</span>" : "") + "</li>"; }).join("") + "</ul>";
+      }).join("");
+    } else if (f === "full") {
+      h = S.raw ? "<pre>" + esc(S.raw) + "</pre>" : '<p class="none">' + (S.err ? esc(S.err) : "Waiting for the examiner…") + "</p>";
+    } else {
+      if (!S.raw && S.err) h = '<p class="none">' + esc(S.err) + '</p><p><button class="btn" type="button" id="retry">Try again</button></p>';
+      else if (!S.raw) h = '<p class="none">The examiner is reading your answers. Feedback streams in here.</p>';
+      else if (p && !p.parseOk && !S.ctl) h = '<p class="none">The scores could not be read automatically, so the full feedback is shown.</p><pre>' + esc(S.raw) + "</pre>";
+      else {
+        h = "<h4>Dimensions</h4>" + (p && Object.keys(p.scores).length ? '<div class="dim">' + DIMS.map(function (d) { var sc = p.scores[d[0]]; return sc ? "<b>V" + d[0] + '</b><span class="s" style="--lvl:' + lvlCol(sc.score) + '">' + sc.score + "</span><span>" + citeify(d[1] + " — " + sc.phrase) + "</span>" : ""; }).join("") + "</div>" : '<p class="none">' + w + "</p>") +
+          "<h4>Each part</h4>" + (p && p.partComments.length ? "<ul>" + p.partComments.map(function (c, k) { return "<li><b>Part " + (k + 1) + ".</b> " + citeify(c) + "</li>"; }).join("") + "</ul>" : '<p class="none">' + (w || "None.") + "</p>") +
+          "<h4>Safety red flags</h4>" + list(sec.redFlags, "var(--s4)", w && !sec.redFlags ? w : "None identified.") +
+          "<h4>Top three to lift the score</h4>" + list(sec.lift, "var(--accent)", w && !sec.lift ? w : "Nothing further.") +
+          "<h4>Defensible alternatives credited</h4>" + list(sec.alternatives, "var(--s1)", w && !sec.alternatives ? w : "None noted.");
+      }
+    }
+    var body = $("fbody"), atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+    body.innerHTML = h;
+    if (f === "full" && S.ctl && atBottom) body.scrollTop = body.scrollHeight;
+    var rt = $("retry"); if (rt) rt.onclick = function () { show("review"); renderReview(true); };
+  }
+  function plain() {
+    return "FEX Viva · " + S.scn.title + " (" + (SEG[S.scn.segment] || [""])[0] + ")\n" + (S.markedAt ? S.markedAt.toLocaleString() : "") + "\n\n" +
+      S.parts.map(function (P, k) { return "Part " + (k + 1) + ": " + S.scn.parts[k].prompt + "\n\n" + P.transcript; }).join("\n\n") + "\n\nFEEDBACK\n\n" + S.raw;
+  }
+  $("copyfb").addEventListener("click", function () { FT.copy(plain()); });
+  $("dlword").addEventListener("click", function () {
+    var go = function () {
+      var D = window.docx, P = function (t, o) { return new D.Paragraph(Object.assign({ children: [new D.TextRun({ text: t, bold: o && o.bold })] }, o && o.h ? { heading: o.h } : {})); };
+      var kids = [P("FEX Viva: " + S.scn.title, { h: D.HeadingLevel.HEADING_1 }), P((SEG[S.scn.segment] || [""])[0] + " · " + (S.markedAt ? S.markedAt.toLocaleString() : ""))];
+      S.parts.forEach(function (Pt, k) { kids.push(P("Part " + (k + 1), { h: D.HeadingLevel.HEADING_2 }), P(S.scn.parts[k].prompt, { bold: true }), P(Pt.transcript || "(no answer)")); });
+      kids.push(P("Feedback", { h: D.HeadingLevel.HEADING_2 }));
+      S.raw.split("\n").forEach(function (l) { kids.push(P(l)); });
+      D.Packer.toBlob(new D.Document({ sections: [{ children: kids }] })).then(function (blob) {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "FEX Viva - " + S.scn.id + ".docx"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+    };
+    if (window.docx && window.docx.Packer) return go();
+    var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js"; sc.onload = go; sc.onerror = function () { FT.toast("Word export could not load. Use Copy instead."); }; document.head.appendChild(sc);
+  });
+  $("again").addEventListener("click", function () { hardReset(); });
+
+  /* ---------- reset ---------- */
+  var armed = null;
+  $("reset").addEventListener("click", function () {
+    var dirty = VIEW !== "choose";
+    if (dirty && !armed) { $("reset").classList.add("confirm"); $("reset-t").textContent = "Tap again"; armed = setTimeout(disarm, 2500); return; }
+    disarm(); hardReset();
+  });
+  function disarm() { clearTimeout(armed); armed = null; $("reset").classList.remove("confirm"); $("reset-t").textContent = "Reset"; }
+  function hardReset() {
+    clearInterval(S.tick); stopRecognition();
+    if (S.rec && S.rec.state !== "inactive") { S.rec.onstop = null; try { S.rec.stop(); } catch (e) {} }
+    if (S.ctl) S.ctl.abort();
+    try { speechSynthesis.cancel(); } catch (e) {}
+    releaseMic(); fresh(); renderList(); show("choose"); loadQuota();
+  }
+  window.addEventListener("beforeunload", function (e) { if (VIEW === "viva" || (VIEW === "review" && !S.raw)) { e.preventDefault(); e.returnValue = ""; } });
+  show("choose");
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();
+})();
+</script>
+</body>
+</html>

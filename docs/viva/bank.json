@@ -1,0 +1,293 @@
+{
+ "version": 1,
+ "scenarios": [
+  {
+   "id": "AO-01",
+   "segment": "advanced-operative",
+   "title": "SMA embolectomy",
+   "topic": "Mesenteric - acute embolic SMA occlusion, open embolectomy",
+   "source": "WAVE 2026 Advanced Operative Q4",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you perform an SMA embolectomy?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "On the last pass of the embolectomy catheter you note intima coming out with some clot. What do you do?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "Your run shows a dissection going into a branch of the SMA. How do you manage this?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "AO-02",
+   "segment": "advanced-operative",
+   "title": "Fenestrated EVAR: lost target vessels",
+   "topic": "Aorta - complex endovascular (fenestrated EVAR), target vessel loss",
+   "source": "WAVE 2026 Advanced Operative Q5",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you deploy a fenestrated endovascular graft?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "You are unable to cannulate the SMA. On the runs you cannot demonstrate filling of the SMA or the left renal artery, and you fear maldeployment of the graft. How do you manage this?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "The SMA is salvaged, but you still cannot demonstrate the left renal artery. What is your approach?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "AO-03",
+   "segment": "advanced-operative",
+   "title": "NAIS for infected aortic graft",
+   "topic": "Aorta - Graft infection",
+   "source": "WAVE 2026 Advanced Operative Q7",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you perform a NAIS, neo-aortoiliac system, repair?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "While removing the infected aortic graft, the juxtarenal aorta tears and avulses the renal artery. How do you manage this?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "You do not have enough conduit to reconstruct the whole iliac system. What do you do?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "AO-04",
+   "segment": "advanced-operative",
+   "title": "Adolescent blunt CFA injury",
+   "topic": "Trauma - Paediatric extremity",
+   "source": "WAVE 2026 Advanced Operative Q9",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "You are operating on a 14-year-old boy with Rutherford 2B acute limb ischaemia and an occluded left common femoral artery after a knee to the groin in a sporting injury. Describe your operative approach.",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "On exposing the common femoral artery there is significant venous bleeding and you cannot see the common femoral vein. How do you proceed?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "After opening the common femoral artery there is thrombus and a significant intimal injury. How do you proceed?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "AO-05",
+   "segment": "advanced-operative",
+   "title": "Ruptured splenic artery aneurysm in pregnancy",
+   "topic": "Visceral aneurysm - Splenic",
+   "source": "WAVE 2026 Advanced Operative Q10",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you repair a ruptured splenic artery aneurysm in a 35-year-old woman who is 32 weeks pregnant?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "The artery appears inflamed and tears easily. What do you do?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "You control the splenic bleeding, but the obstetricians are concerned about significant bleeding from the uterus. How do you manage this?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "OT-01",
+   "segment": "operative-technique",
+   "title": "EVAR: covered renal, difficult gate",
+   "topic": "Aorta - infrarenal EVAR, intraoperative complications",
+   "source": "WAVE 2026 Operative 2, Station A Round 1",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "Talk me through how you perform an EVAR.",
+     "budgetSec": 120
+    },
+    {
+     "part": 2,
+     "prompt": "You inadvertently partly cover the left renal artery. How do you manage this?",
+     "budgetSec": 90
+    },
+    {
+     "part": 3,
+     "prompt": "You cannot cannulate the contralateral gate. What strategies do you know to help with this?",
+     "budgetSec": 90
+    }
+   ]
+  },
+  {
+   "id": "OT-02",
+   "segment": "operative-technique",
+   "title": "Popliteal artery aneurysm repair",
+   "topic": "Peripheral aneurysm - Popliteal",
+   "source": "WAVE 2026 Operative 2, Round 2",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you repair a large popliteal artery aneurysm?",
+     "budgetSec": 120
+    },
+    {
+     "part": 2,
+     "prompt": "How would you tunnel the graft?",
+     "budgetSec": 90
+    },
+    {
+     "part": 3,
+     "prompt": "What is your surveillance protocol?",
+     "budgetSec": 90
+    }
+   ]
+  },
+  {
+   "id": "OT-03",
+   "segment": "operative-technique",
+   "title": "Redo carotid endarterectomy",
+   "topic": "Carotid - Reoperative endarterectomy",
+   "source": "WAVE 2026 Operative 2, Round 3",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you perform a redo carotid endarterectomy?",
+     "budgetSec": 120
+    },
+    {
+     "part": 2,
+     "prompt": "You cannot get a good clamp zone on the ICA. What can you do to gain more ICA exposure?",
+     "budgetSec": 90
+    },
+    {
+     "part": 3,
+     "prompt": "Despite every manoeuvre, you still cannot get good exposure. What now?",
+     "budgetSec": 90
+    }
+   ]
+  },
+  {
+   "id": "OT-04",
+   "segment": "operative-technique",
+   "title": "Brachiobasilic AVF",
+   "topic": "Haemodialysis access - Upper arm transposition",
+   "source": "WAVE 2026 Operative 2, Station F Round 1",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "How do you perform a brachiobasilic AV fistula?",
+     "budgetSec": 120
+    },
+    {
+     "part": 2,
+     "prompt": "Is your preference one stage or two stage?",
+     "budgetSec": 90
+    },
+    {
+     "part": 3,
+     "prompt": "The fistula is pulsatile after release of the clamps. What do you do?",
+     "budgetSec": 90
+    }
+   ]
+  },
+  {
+   "id": "CDM-01",
+   "segment": "clinical-decision-making",
+   "title": "Thoracoabdominal aneurysm in a young woman",
+   "topic": "Aorta - Thoracoabdominal aneurysm and genetic aortopathy",
+   "source": "WAVE 2026 CDM Q1 (parts 1-2); part 3 written new 2026-11-08 because the slide is incomplete",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "You see a 45-year-old woman with a thoracoabdominal aorta dilated to 45 mm. She is tall but has no obvious phenotypic features of a connective tissue disorder. How do you manage this?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "Five years later, under surveillance, her thoracoabdominal aorta measures 58 mm. Her common femoral arteries are large and her iliacs are ectatic. She is the sole earner for her family, needs to drive, and does not want a big operation. How do you manage this?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "She undergoes a branched endovascular repair. No spinal drain was placed. On the first postoperative morning she cannot move her legs. How do you manage this?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "CDM-02",
+   "segment": "clinical-decision-making",
+   "title": "Symptomatic carotid stenosis",
+   "topic": "Carotid - Symptomatic stenosis and perioperative stroke",
+   "source": "New, written by Claude Opus 2026-11-08; awaiting Anantha's vetting",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "A 72-year-old man presents to the emergency department two days after 30 minutes of right arm weakness and difficulty finding words, now fully resolved. How do you manage this?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "Duplex shows a 70 to 99 percent left internal carotid stenosis and an occluded right internal carotid artery. He is already on aspirin and clopidogrel. How do you manage this?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "One hour after a left carotid endarterectomy, while still in recovery, he develops a new right hemiparesis. How do you manage this?",
+     "budgetSec": 180
+    }
+   ]
+  },
+  {
+   "id": "CDM-03",
+   "segment": "clinical-decision-making",
+   "title": "Infected diabetic foot with ischaemia",
+   "topic": "Diabetic foot - Infection with chronic limb-threatening ischaemia",
+   "source": "New, written by Claude Opus 2026-11-08; awaiting Anantha's vetting",
+   "parts": [
+    {
+     "part": 1,
+     "prompt": "A 64-year-old man on haemodialysis through a left brachiocephalic fistula presents with three days of a hot, swollen right foot. He has insulin-treated type 2 diabetes, coronary stents from five years ago, and had cataract surgery last year. A podiatrist has dressed an ulcer under his right first metatarsal head for two months. He lives with his wife and walks with a stick. His temperature is 38.6 degrees, heart rate 112, blood pressure 105/60 and glucose 19 mmol/L. How do you manage this?",
+     "budgetSec": 240
+    },
+    {
+     "part": 2,
+     "prompt": "After drainage and debridement the wound is clean, but his ankle pressures are non-compressible and his toe pressure is 25 mmHg. How do you manage this?",
+     "budgetSec": 180
+    },
+    {
+     "part": 3,
+     "prompt": "Angiography shows occluded tibial arteries with the dorsalis pedis reconstituting at the ankle. Neither great saphenous vein is usable. How do you manage this?",
+     "budgetSec": 180
+    }
+   ]
+  }
+ ]
+}
