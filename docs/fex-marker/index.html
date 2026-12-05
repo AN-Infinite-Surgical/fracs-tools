@@ -495,7 +495,7 @@ textarea.input { resize: none; }
     $("qcount").textContent = names.length + " topics · " + qs.length + " questions";
     $("tgrid").innerHTML = names.map(function (k) {
       var mine = qs.filter(function (x) { return x.topic === k; }), ys = mine.map(function (x) { return x.year; });
-      var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+      var yn = ys.filter(function (y) { return typeof y === "number"; }), lo = Math.min.apply(null, yn), hi = Math.max.apply(null, yn);
       return '<button class="tcard" type="button" data-t="' + esc(k) + '" style="--c:' + t[k].color + '" aria-label="' + esc(k) + ", " + mine.length + ' questions">' +
         '<span class="tn">' + esc(k) + "</span>" +
         '<span class="ts"><b>' + mine.length + "</b> question" + (mine.length === 1 ? "" : "s") + " · " + (lo === hi ? lo : lo + "–" + hi) + "</span>" +
