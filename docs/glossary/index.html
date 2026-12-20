@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glossary Flashcards</title>
+<meta name="description" content="Write the definition of each vascular term from memory, check it against the stored line, and see it again when it is due.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/fracs-tools.css">
+<style>
+/* Layout: one card at a time. The term and answer box sit at the top; after the reveal only the middle scrolls, so the grades stay in view. */
+html, body { height: 100%; }
+body { height: 100dvh; overflow: hidden; }
+.wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr); max-width: 760px; }
+.top { display: flex; align-items: center; flex-wrap: nowrap; }
+.right { display: flex; align-items: center; gap: 8px; }
+.view { display: flex; flex-direction: column; gap: 14px; min-height: 0; max-height: 100%; align-self: start; }
+.view[data-view="progress"] { align-self: stretch; }
+.scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sb { justify-content: space-between; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.ghost, .btn { white-space: nowrap; }
+.btn.accent { background: var(--accent); color: var(--surface); padding: 11px 20px; font-size: 14.5px; }
+.ghost.big { padding: 9.5px 16px; font-size: 14px; }
+.link { border: 0; background: none; cursor: pointer; color: var(--accent); font-weight: 600; font-size: 12.5px; padding: 2px; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.link:focus-visible, .grade:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.unsaved { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: color-mix(in oklab, var(--s2) 16%, var(--surface)); border-radius: 10px; padding: 7px 11px; font-size: 13px; }
+.mockb { background: color-mix(in oklab, var(--s4) 14%, var(--surface)); border-radius: 10px; padding: 7px 11px; font-size: 13px; }
+
+.counts { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counts b { color: var(--fg); font-weight: 600; }
+.bar { height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .35s ease; }
+.cat { font-size: 13px; color: var(--muted); }
+.term { font: 700 32px/1.15 var(--f-display); letter-spacing: -.01em; margin: 2px 0 0; text-wrap: balance; overflow-wrap: anywhere; }
+.revealed .term { font-size: 24px; }
+textarea { width: 100%; height: 168px; resize: none; display: block; font: 16px/1.55 var(--f-body); color: var(--fg); background: var(--surface-2); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; outline: none; }
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--muted); }
+
+.answer { display: grid; gap: 14px; align-content: start; }
+.answer h2 { margin: 0 0 3px; font: 600 13px var(--f-body); color: var(--muted); }
+.line { margin: 0; font: 500 17px/1.5 var(--f-body); }
+.mine { margin: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meta { font-size: 12.5px; color: var(--muted); margin: 0; }
+.check { background: var(--surface-2); border-radius: 12px; padding: 11px 13px; font-size: 14px; }
+.check p { margin: 0; }
+.ck { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 7px 10px; margin: 0; }
+.ck dt { font-weight: 600; color: var(--c); }
+.ck dd { margin: 0; }
+.ck ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.grade { cursor: pointer; border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 4px 8px; display: grid; gap: 1px; justify-items: center; }
+.grade b { font: 700 15px var(--f-display); color: var(--c); }
+.grade span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grade:hover { border-color: var(--c); }
+.grade:active { transform: scale(.97); }
+.result2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.result2 b { font: 700 20px/1.2 var(--f-display); color: var(--c); display: block; }
+.result2 span { font-size: 13.5px; color: var(--muted); }
+@media (hover: none) { .kb { display: none; } }
+
+.done h2 { font: 700 26px/1.2 var(--f-display); margin: 0; }
+.done p { margin: 0; color: var(--muted); }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stat .v { font-size: 26px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td:nth-child(2) { color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.pw { display: grid; gap: 12px; justify-items: center; padding: 26px 0 30px; }
+.pw h2 { font: 700 22px/1.2 var(--f-display); margin: 0; }
+.pw input { width: 168px; text-align: center; letter-spacing: .4em; text-indent: .4em; font: 500 28px var(--f-mono); color: var(--fg); background: var(--surface-2); border: 1.5px solid transparent; border-radius: 10px; padding: 10px 12px; outline: none; }
+.pw input:focus { border-color: var(--accent); }
+.pw .bad { color: var(--s4); margin: 0; }
+.crit-inner p { margin: 0 0 8px; color: var(--fg); }
+@media (max-width: 600px) {
+  .term { font-size: 27px; } .revealed .term { font-size: 21px; } .line { font-size: 16px; }
+  .right { gap: 6px; } .view { gap: 12px; } textarea { height: 150px; }
+  .stat .v { font-size: 22px; } .stat { padding: 7px 9px; }
+  h1 .lg { display: none; }
+  th:nth-child(2), td:nth-child(2) { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Glossary<span class="lg"> Flashcards</span></h1>
+    <div class="right">
+      <div class="seg tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" data-view="study">Study</button>
+        <button type="button" role="tab" data-view="progress">Progress</button>
+      </div>
+      <button class="ghost" id="lock" type="button" hidden>Lock</button>
+    </div>
+  </header>
+
+  <section class="panel view" data-view="study" id="study" aria-label="Study">
+    <div class="mockb" id="mockb" hidden><b>Test mode.</b> Sample cards and a word-matching check. Nothing is saved to Notion.</div>
+    <div class="unsaved" id="unsaved" hidden><span id="unsaved-t"></span><button class="link" id="retry" type="button">Try now</button></div>
+
+    <form id="s-lock" class="pw" hidden>
+      <h2>Enter the passcode</h2>
+      <input id="pass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit passcode">
+      <p class="bad" id="pass-e" role="alert" hidden></p>
+    </form>
+    <div id="s-msg" class="done row sb"><p id="msg-t">Loading the Glossary</p><button class="ghost" id="reload" type="button" hidden>Try again</button></div>
+
+    <div id="s-head" hidden>
+      <div class="row sb" style="margin-bottom:7px"><span class="counts" id="counts"></span><button class="link" type="button" data-open="m-how">How it works</button></div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+    <div id="s-term" hidden><div class="cat" id="cat"></div><h2 class="term" id="term" tabindex="-1" style="outline:none"></h2></div>
+
+    <div id="s-write" hidden>
+      <textarea id="ans" maxlength="1500" placeholder="Write the definition" aria-labelledby="term" autocapitalize="sentences" spellcheck="true"></textarea>
+      <div class="row sb" style="margin-top:12px">
+        <button class="ghost big" id="dunno" type="button">I don't know</button>
+        <div class="row"><span class="muted kb" id="kbd"></span><button class="btn accent" id="check" type="button">Check</button></div>
+      </div>
+    </div>
+
+    <div id="s-ans" class="answer scroll" hidden>
+      <div><h2>Stored line</h2><p class="line" id="line"></p></div>
+      <div id="mine-w"><h2>Your answer</h2><p class="mine" id="mine"></p></div>
+      <div class="check" id="ck" aria-live="polite"></div>
+      <p class="meta" id="meta"></p>
+    </div>
+    <div id="s-result" class="result2" hidden>
+      <div id="res" aria-live="polite"></div>
+      <button class="btn accent" id="next" type="button">Next</button>
+    </div>
+    <div id="s-grade" hidden>
+      <div class="grades" id="grades" role="group" aria-label="Grade your recall"></div>
+    </div>
+
+    <div id="s-done" class="done" hidden style="display:grid;gap:12px">
+      <h2 id="done-h"></h2><p id="done-t"></p>
+      <div><button class="btn accent" id="ahead" type="button">Study ahead</button></div>
+    </div>
+  </section>
+
+  <section class="panel view" data-view="progress" aria-label="Progress" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="scroll" id="plist"></div>
+  </section>
+</div>
+
+<div class="criteria" id="m-how" role="dialog" aria-label="How it works"><div><div class="crit-inner">
+  <div class="crit-head"><span>How it works</span><button class="x" type="button" data-close>Close</button></div>
+  <p>Write the definition from memory, then check it. Claude compares your meaning with the stored line, grades it and sets the next review.</p>
+  <dl>
+    <dt>Again</dt><dd>The core was wrong or missing, or you did not know. The term returns this session.</dd>
+    <dt>Hard</dt><dd>The core was right, with a number, qualifier or use missing. A new term returns this session.</dd>
+    <dt>Good</dt><dd>Every key element was there.</dd>
+  </dl>
+  <p style="margin-top:10px">Each success lengthens the gap before the next review, up to 60 days. A term counts as learned once its gap reaches 21 days, and still returns when due.</p>
+  <p style="color:var(--muted)">Your typed answers go to Claude for checking and are not stored. Do not enter patient details.</p>
+</div></div></div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="../assets/fracs-tools.js"></script>
+<script src="../assets/ts-fsrs.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // The live API by default; on localhost, ?api=http://localhost:3001 points at the mock dev server instead.
+  var API = (LOCAL && new URLSearchParams(location.search).get("api")) || "https://fex-marker-api.vercel.app";
+  var DAY = 864e5, LEARNED = 21, REFRESH_MS = 5 * 60e3;
+  var GRADES = [[1, "Again", "var(--s4)"], [2, "Hard", "var(--s3)"], [3, "Good", "var(--s1)"], [4, "Easy", "var(--s5)"]];
+  var F = window.FSRS;
+  var fsrs = F.fsrs({ request_retention: 0.9, maximum_interval: 60, enable_fuzz: false, learning_steps: ["10m"], relearning_steps: ["10m"] });
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var plural = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); };
+  var MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
+  $("kbd").textContent = MAC ? "Cmd + Enter" : "Ctrl + Enter";
+
+  /* ---------- browser storage: passcode, reviews waiting to be saved ---------- */
+  var mem = {};
+  function read(k, d) { try { var v = localStorage.getItem("glossary:" + k); return v == null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } }
+  function write(k, v) { mem[k] = v; try { if (v == null) localStorage.removeItem("glossary:" + k); else localStorage.setItem("glossary:" + k, JSON.stringify(v)); } catch (e) {} }
+
+  var S = { cards: [], pass: read("pass", null), cur: null, shown: false, graded: false, opts: null, checking: {}, ahead: false, aheadDone: {}, loadedAt: 0, loading: false };
+
+  function call(path, body, pass) {
+    var h = {}; if (body) h["Content-Type"] = "application/json";
+    if (pass) h.Authorization = "Bearer " + encodeURIComponent(pass);
+    return fetch(API + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) return d;
+        var e = new Error((d.error && d.error.message) || "The server did not answer."); e.status = r.status; throw e;
+      });
+    });
+  }
+
+  /* ---------- schedule ---------- */
+  function toCard(s) {
+    if (!s) return F.createEmptyCard(new Date());
+    return { due: new Date(s.due), stability: s.s, difficulty: s.d, scheduled_days: s.sd, reps: s.r, lapses: s.l, learning_steps: s.ls, state: s.st, last_review: new Date(s.last) };
+  }
+  var r4 = function (n) { return Math.round(n * 1e4) / 1e4; };
+  function toSrs(c) {
+    return { v: 1, due: c.due.toISOString(), last: c.last_review.toISOString(), s: r4(c.stability), d: r4(c.difficulty), st: c.state, r: c.reps, l: c.lapses, ls: c.learning_steps || 0, sd: c.scheduled_days };
+  }
+  function options(srs) { var r = fsrs.repeat(toCard(srs), new Date()), o = {}; [1, 2, 3, 4].forEach(function (g) { o[g] = toSrs(r[g].card); }); return o; }
+  function gap(s) { var m = Math.round((Date.parse(s.due) - Date.parse(s.last)) / 6e4); return m < 1440 ? m + " min" : plural(Math.round(m / 1440), "day"); }
+  function endOfDay() { var d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
+  function mix(id) { for (var h = 7, i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 1000003; return h; }
+
+  function queue() {
+    var now = Date.now(), eod = endOfDay(), q = { ready: [], review: [], fresh: [], later: [], future: [] };
+    S.cards.forEach(function (c) {
+      if (S.checking[c.id]) return; // answered, grade on its way
+      if (!c.srs) return q.fresh.push(c);
+      var due = Date.parse(c.srs.due);
+      if (c.srs.st !== 2) (due <= now ? q.ready : q.later).push(c);
+      else (due <= eod ? q.review : q.future).push(c);
+    });
+    var byDue = function (a, b) { return Date.parse(a.srs.due) - Date.parse(b.srs.due); };
+    q.ready.sort(byDue); q.review.sort(byDue); q.later.sort(byDue); q.future.sort(byDue);
+    q.fresh.sort(function (a, b) { return mix(a.id) - mix(b.id); });
+    return q;
+  }
+  // Terms due again first, then reviews, then new terms; a term in its 10-minute wait is brought forward once nothing else is left.
+  function next() {
+    var q = queue(), c = q.ready[0] || q.review[0] || q.fresh[0] || q.later[0];
+    if (!c && S.ahead) c = q.future.filter(function (x) { return !S.aheadDone[x.id]; })[0];
+    return c || null;
+  }
+
+  /* ---------- loading ---------- */
+  function load(pass, quiet) {
+    if (!pass) { lock(); return Promise.resolve(false); }
+    if (S.loading) return Promise.resolve(false);
+    S.loading = true;
+    if (!quiet) message("Loading the Glossary");
+    return call("/api/glossary", null, pass).then(function (d) {
+      S.loading = false; S.loadedAt = Date.now(); S.pass = pass; write("pass", pass); $("mockb").hidden = !d.mock; $("lock").hidden = false;
+      var pend = read("pending", {});
+      S.cards = d.cards.map(function (c) {
+        var p = pend[c.id]; if (p && (!c.srs || Date.parse(p.srs.last) > Date.parse(c.srs.last))) c.srs = p.srs;
+        return c;
+      });
+      flush();
+      var cur = S.cur && S.cards.filter(function (c) { return c.id === S.cur.id; })[0];
+      var same = cur && (cur.srs ? cur.srs.last : "") === (S.cur.srs ? S.cur.srs.last : "");
+      if (quiet && same) { S.cur = cur; counts(); } else deal();
+      if (!$("plist").closest(".view").hidden) progress();
+      return true;
+    }, function (e) {
+      S.loading = false;
+      if (e.status === 401 || e.status === 429) lock(e.message);
+      else if (!quiet) message(e.status ? e.message : "The Glossary could not be reached. Check your connection.", true);
+      return false;
+    });
+  }
+  function lock(why) {
+    S.pass = null; write("pass", null); S.cards = []; S.cur = null; S.shown = false; S.checking = {}; S.ahead = false;
+    $("lock").hidden = true; $("unsaved").hidden = true; show("study"); parts(["s-lock"]);
+    $("pass").value = ""; $("pass").disabled = false; $("pass-e").textContent = why || ""; $("pass-e").hidden = !why; $("pass").focus({ preventScroll: true });
+  }
+
+  /* ---------- views ---------- */
+  function parts(list) { ["s-lock", "s-msg", "s-head", "s-term", "s-write", "s-ans", "s-result", "s-grade", "s-done"].forEach(function (id) { $(id).hidden = list.indexOf(id) < 0; }); }
+  function message(t, retry) { parts(["s-msg"]); $("msg-t").textContent = t; $("reload").hidden = !retry; }
+  function counts() {
+    var q = queue(), due = q.ready.length + q.review.length + q.later.length, start = new Date(); start.setHours(0, 0, 0, 0);
+    var done = S.cards.filter(function (c) { return c.srs && Date.parse(c.srs.last) >= start.getTime() && (c.srs.st === 2); }).length;
+    var left = due + q.fresh.length;
+    $("counts").innerHTML = S.ahead && !left ? "Studying ahead" : "<b>" + due + "</b> to review, <b>" + q.fresh.length + "</b> new";
+    $("bar").style.width = (done + left ? Math.round(100 * done / (done + left)) : 0) + "%";
+  }
+  function deal() {
+    S.shown = false; S.graded = false; S.cur = next(); $("study").classList.remove("revealed");
+    if (!S.cards.length) return message("The Glossary has no terms yet.");
+    counts();
+    if (!S.cur) return Object.keys(S.checking).length ? message("Checking your last answer") : finished();
+    parts(["s-head", "s-term", "s-write"]);
+    $("cat").textContent = S.cur.category; $("term").textContent = S.cur.term; $("ans").value = "";
+    if (!document.querySelector(".criteria.open")) $("ans").focus({ preventScroll: true });
+  }
+  function when(ms) {
+    var a = new Date(); a.setHours(0, 0, 0, 0); var b = new Date(ms); b.setHours(0, 0, 0, 0);
+    var n = Math.round((b - a) / DAY);
+    return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : new Date(ms).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+  }
+  function finished() {
+    var f = queue().future, left = f.filter(function (c) { return !S.aheadDone[c.id]; }).length;
+    parts(["s-head", "s-done"]);
+    $("done-h").textContent = S.ahead ? "Every term reviewed" : "Nothing due";
+    var n = f.length ? Date.parse(f[0].srs.due) : 0, k = f.filter(function (c) { return when(Date.parse(c.srs.due)) === when(n); }).length, w = when(n);
+    $("done-t").textContent = f.length ? "Next review: " + plural(k, "term") + (w === "Tomorrow" ? " tomorrow." : " on " + w + ".") : "";
+    S.ahead = false; $("ahead").hidden = !left; counts();
+  }
+
+  /* ---------- answering: the check grades the card and saves the schedule by itself ---------- */
+  function reveal(skip) {
+    if (!S.cur || S.shown) return;
+    var c = S.cur, a = $("ans").value.trim(); if (!a) skip = true;
+    S.shown = true; S.graded = false; S.opts = options(c.srs); $("study").classList.add("revealed");
+    parts(["s-head", "s-term", "s-ans", "s-result"]);
+    $("line").textContent = c.definition;
+    var m = []; if (c.aliases) m.push(esc("Also: " + c.aliases)); if (c.source) m.push(esc("Source: " + c.source));
+    if (c.note) m.push('<a class="link" target="_blank" rel="noopener" href="https://ananthavascular.notion.site/' + esc(c.note) + '">Open the full note</a>');
+    $("meta").innerHTML = m.join("<br>");
+    $("mine-w").hidden = !a; $("mine").textContent = a; $("s-ans").scrollTop = 0;
+    $("term").focus({ preventScroll: true });
+    if (skip) { $("ck").hidden = true; return settle(c, S.opts, 1); }
+    check(c, S.opts, a);
+  }
+  function check(c, opts, a) {
+    var here = function () { return S.shown && S.cur && S.cur.id === c.id && S.opts === opts; };
+    parts(["s-head", "s-term", "s-ans", "s-result"]);
+    $("ck").hidden = true; $("res").innerHTML = "<span>Checking your answer</span>";
+    S.checking[c.id] = 1;
+    call("/api/glossary-check", { id: c.id, answer: a }, S.pass).then(function (r) {
+      if (!S.checking[c.id]) return; // locked meanwhile
+      delete S.checking[c.id];
+      if (here()) {
+        var row = function (k, col, items) { return items.length ? '<dt style="--c:' + col + '">' + k + "</dt><dd><ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></dd>" : ""; };
+        $("ck").hidden = false; $("ck").innerHTML = '<dl class="ck">' + row("Wrong", "var(--s4)", r.wrong) + row("Missed", "var(--s3)", r.missed) + row("Got", "var(--s1)", r.got) + "</dl>";
+      } else FT.toast(c.term + ": " + GRADES[r.grade - 1][1]);
+      settle(c, opts, r.grade, !here());
+    }, function (e) {
+      if (!S.checking[c.id]) return;
+      delete S.checking[c.id];
+      if (e.status === 401) return lock(e.message);
+      if (!here()) { FT.toast(c.term + " was not checked, so it stays in the queue"); if (!S.cur) deal(); else counts(); return; }
+      // Only when the check cannot run: grade by hand, or try the check again.
+      $("ck").hidden = false; $("ck").innerHTML = "<p>" + esc(e.status ? e.message : "The check could not be reached.") + ' Grade this one yourself, or <button class="link" type="button" id="again">check again</button>.</p>';
+      $("again").addEventListener("click", function () { check(c, opts, a); });
+      $("grades").innerHTML = GRADES.map(function (g) { return '<button class="grade" type="button" data-g="' + g[0] + '" style="--c:' + g[2] + '"><b>' + g[1] + "</b><span>" + gap(opts[g[0]]) + "</span></button>"; }).join("");
+      parts(["s-head", "s-term", "s-ans", "s-grade"]);
+    });
+  }
+  function settle(c, opts, g, away) {
+    c = S.cards.filter(function (x) { return x.id === c.id; })[0] || c;
+    c.srs = opts[g]; if (S.ahead) S.aheadDone[c.id] = 1;
+    var p = read("pending", {}); p[c.id] = { srs: c.srs, grade: g }; write("pending", p); flush();
+    if (away) { if (!S.cur) deal(); else counts(); return; }
+    S.graded = true; counts(); parts(["s-head", "s-term", "s-ans", "s-result"]);
+    $("res").innerHTML = '<b style="--c:' + GRADES[g - 1][2] + '">' + GRADES[g - 1][1] + "</b><span>Returns in " + gap(c.srs) + "</span>";
+  }
+
+  /* ---------- saving ---------- */
+  var flushing = false, failed = false, timer = null;
+  function unsaved() {
+    var n = Object.keys(read("pending", {})).length;
+    $("unsaved").hidden = !(S.pass && failed && n); $("unsaved-t").textContent = plural(n, "review") + " not saved to Notion yet";
+  }
+  function flush() {
+    if (flushing || !S.pass) return;
+    var p = read("pending", {}), id = Object.keys(p)[0];
+    if (!id) { failed = false; unsaved(); return; }
+    var sent = p[id]; flushing = true; clearTimeout(timer);
+    function drop() { var q = read("pending", {}); if (q[id] && q[id].srs.last === sent.srs.last) { delete q[id]; write("pending", q); } }
+    call("/api/glossary-review", { id: id, srs: sent.srs, grade: sent.grade }, S.pass).then(function (r) {
+      flushing = false; failed = false; drop();
+      if (!r.saved) { var c = S.cards.filter(function (x) { return x.id === id; })[0]; if (c && Date.parse(r.srs.last) > Date.parse(c.srs.last)) { c.srs = r.srs; counts(); } }
+      flush();
+    }, function (e) {
+      flushing = false;
+      if (e.status === 404 || e.status === 400) { drop(); FT.toast(e.message); return flush(); }
+      if (e.status === 401 || e.status === 429) return lock(e.message);
+      failed = true; unsaved(); timer = setTimeout(flush, 15e3);
+    });
+  }
+
+  /* ---------- progress ---------- */
+  function progress() {
+    var q = queue(), learned = S.cards.filter(function (c) { return c.srs && c.srs.st === 2 && c.srs.sd >= LEARNED; }).length;
+    var seen = S.cards.length - q.fresh.length, due = q.ready.length + q.review.length + q.later.length;
+    $("stats").innerHTML = [["Due today", due], ["New", q.fresh.length], ["Learning", seen - learned], ["Learned", learned]].map(function (x) { return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + "</div></div>"; }).join("");
+    var rows = S.cards.slice().sort(function (a, b) { return (a.srs ? Date.parse(a.srs.due) : 9e15) - (b.srs ? Date.parse(b.srs.due) : 9e15) || a.term.localeCompare(b.term); });
+    $("plist").innerHTML = "<table><thead><tr><th>Term</th><th>Category</th><th>Next review</th></tr></thead><tbody>" + rows.map(function (c) { return "<tr><td>" + esc(c.term) + "</td><td>" + esc(c.category) + "</td><td>" + (c.srs ? when(Date.parse(c.srs.due)) : "New") + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  /* ---------- events ---------- */
+  FT.modals();
+  var show = FT.tabs(function (v) { if (v === "progress") progress(); else if (S.cur && !S.shown) $("ans").focus({ preventScroll: true }); });
+  $("check").addEventListener("click", function () { reveal(false); });
+  $("dunno").addEventListener("click", function () { reveal(true); });
+  $("grades").addEventListener("click", function (e) { var b = e.target.closest(".grade"); if (b) { settle(S.cur, S.opts, +b.dataset.g); deal(); } });
+  $("next").addEventListener("click", deal);
+  $("ahead").addEventListener("click", function () { S.ahead = true; S.aheadDone = {}; deal(); });
+  $("reload").addEventListener("click", function () { load(S.pass); });
+  $("retry").addEventListener("click", flush);
+  $("ans").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.repeat) { e.preventDefault(); e.stopPropagation(); reveal(false); } });
+  document.addEventListener("keydown", function (e) {
+    if (!S.shown || e.repeat || e.metaKey || e.ctrlKey || e.altKey || $("study").hidden || document.querySelector(".criteria.open")) return;
+    var manual = !$("s-grade").hidden;
+    if (manual && /^[1-4]$/.test(e.key)) { e.preventDefault(); settle(S.cur, S.opts, +e.key); deal(); }
+    else if (!manual && e.key === "Enter" && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); deal(); }
+  });
+  function unlock() { var p = $("pass").value.trim(); if (!/^\d{4}$/.test(p) || S.loading) return; $("pass").disabled = true; $("pass-e").hidden = true; load(p); }
+  $("pass").addEventListener("input", unlock);
+  $("s-lock").addEventListener("submit", function (e) { e.preventDefault(); unlock(); });
+  $("lock").addEventListener("click", function () { lock(); });
+  window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && S.loadedAt && Date.now() - S.loadedAt > REFRESH_MS && !S.shown) load(S.pass, true);
+  });
+  load(S.pass);
+})();
+</script>
+</body>
+</html>
