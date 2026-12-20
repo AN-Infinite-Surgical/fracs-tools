@@ -13,7 +13,7 @@
 /* Layout: one card at a time. The term and answer box sit at the top; after the reveal only the middle scrolls, so the grades stay in view. */
 html, body { height: 100%; }
 body { height: 100dvh; overflow: hidden; }
-.wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr); max-width: 760px; }
+.wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); max-width: 760px; }
 .top { display: flex; align-items: center; flex-wrap: nowrap; }
 .right { display: flex; align-items: center; gap: 8px; }
 .view { display: flex; flex-direction: column; gap: 14px; min-height: 0; max-height: 100%; align-self: start; }
@@ -81,6 +81,23 @@ tr:last-child td { border-bottom: 0; }
 .pw input:focus { border-color: var(--accent); }
 .pw .bad { color: var(--s4); margin: 0; }
 .crit-inner p { margin: 0 0 8px; color: var(--fg); }
+/* Filter panel: the groups scroll, the result count and buttons stay in view. */
+#m-filter > div { max-height: min(720px, calc(100dvh - 32px)); display: flex; flex-direction: column; overflow: hidden; }
+#m-filter .crit-inner { display: flex; flex-direction: column; min-height: 0; }
+#facets { display: grid; gap: 16px; padding-bottom: 4px; }
+#facets fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#facets legend { padding: 0; margin-bottom: 6px; font: 600 13px var(--f-body); color: var(--muted); }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { cursor: pointer; text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px; padding: 5px 10px; font-size: 13.5px; line-height: 1.35; }
+.opt span { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 5px; }
+.opt:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.opt.none:not([aria-pressed="true"]) { color: var(--muted); border-style: dashed; }
+.opt:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+.ffoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; }
+.ffoot b { font: 600 14px var(--f-body); }
+.flt { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; background: var(--accent-soft); border-radius: 10px; padding: 6px 11px; }
+.flt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 600px) {
   .term { font-size: 27px; } .revealed .term { font-size: 21px; } .line { font-size: 16px; }
   .right { gap: 6px; } .view { gap: 12px; } textarea { height: 150px; }
@@ -115,7 +132,8 @@ tr:last-child td { border-bottom: 0; }
     <div id="s-msg" class="done row sb"><p id="msg-t">Loading the Glossary</p><button class="ghost" id="reload" type="button" hidden>Try again</button></div>
 
     <div id="s-head" hidden>
-      <div class="row sb" style="margin-bottom:7px"><span class="counts" id="counts"></span><button class="link" type="button" data-open="m-how">How it works</button></div>
+      <div class="row sb" style="margin-bottom:7px"><span class="counts" id="counts"></span><span class="row" style="gap:14px"><button class="link" type="button" data-open="m-filter">Filter</button><button class="link" type="button" data-open="m-how">How it works</button></span></div>
+      <div class="flt" data-flt hidden style="margin-bottom:8px"><span></span><button class="link" type="button" data-clear>Clear</button></div>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     </div>
     <div id="s-term" hidden><div class="cat" id="cat"></div><h2 class="term" id="term" tabindex="-1" style="outline:none"></h2></div>
@@ -144,11 +162,13 @@ tr:last-child td { border-bottom: 0; }
 
     <div id="s-done" class="done" hidden style="display:grid;gap:12px">
       <h2 id="done-h"></h2><p id="done-t"></p>
-      <div><button class="btn accent" id="ahead" type="button">Study ahead</button></div>
+      <div class="row"><button class="btn accent" id="ahead" type="button">Study ahead</button><button class="ghost big" id="done-clear" type="button" data-clear>Clear filter</button></div>
     </div>
   </section>
 
   <section class="panel view" data-view="progress" aria-label="Progress" hidden>
+    <div class="row sb"><span class="counts" id="pcount"></span><button class="link" type="button" data-open="m-filter">Filter</button></div>
+    <div class="flt" data-flt hidden><span></span><button class="link" type="button" data-clear>Clear</button></div>
     <div class="stats" id="stats"></div>
     <div class="scroll" id="plist"></div>
   </section>
@@ -163,7 +183,14 @@ tr:last-child td { border-bottom: 0; }
     <dt>Good</dt><dd>Every key element was there.</dd>
   </dl>
   <p style="margin-top:10px">Each success lengthens the gap before the next review, up to 60 days. A term counts as learned once its gap reaches 21 days, and still returns when due.</p>
+  <p>Filter narrows the cards by course, type, progress, pathology or region. Picks in one group widen the set; picks in another group narrow it. Dates do not change, and terms outside the filter wait until you clear it.</p>
   <p style="color:var(--muted)">Your typed answers go to Claude for checking and are not stored. Do not enter patient details.</p>
+</div></div></div>
+
+<div class="criteria" id="m-filter" role="dialog" aria-label="Filter the cards"><div><div class="crit-inner">
+  <div class="crit-head"><span>Filter the cards</span><button class="x" type="button" data-close>Close</button></div>
+  <div class="scroll" id="facets"></div>
+  <div class="ffoot"><b id="fcount" aria-live="polite"></b><span class="row"><button class="ghost" type="button" data-clear>Clear</button><button class="btn" type="button" data-close>Done</button></span></div>
 </div></div></div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -190,7 +217,7 @@ tr:last-child td { border-bottom: 0; }
   function read(k, d) { try { var v = localStorage.getItem("glossary:" + k); return v == null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } }
   function write(k, v) { mem[k] = v; try { if (v == null) localStorage.removeItem("glossary:" + k); else localStorage.setItem("glossary:" + k, JSON.stringify(v)); } catch (e) {} }
 
-  var S = { cards: [], pass: read("pass", null), cur: null, shown: false, graded: false, opts: null, checking: {}, ahead: false, aheadDone: {}, loadedAt: 0, loading: false };
+  var S = { cards: [], pass: read("pass", null), cur: null, shown: false, graded: false, opts: null, checking: {}, ahead: false, aheadDone: {}, loadedAt: 0, loading: false, f: read("filter", {}), stage: {} };
 
   function call(path, body, pass) {
     var h = {}; if (body) h["Content-Type"] = "application/json";
@@ -217,9 +244,42 @@ tr:last-child td { border-bottom: 0; }
   function endOfDay() { var d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
   function mix(id) { for (var h = 7, i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 1000003; return h; }
 
+  /* ---------- filter: any of the picks within a group, all of the groups together ---------- */
+  var FACETS = [["course", "Course"], ["type", "Type"], ["stage", "Progress"], ["path", "Pathology"], ["loc", "Region"]];
+  var STAGES = ["New", "Seen before", "Struggled with"];
+  // Progress is noted when the cards load or the filter changes, so a new term marked Again still comes back in a New session.
+  function noteStages() { S.stage = {}; S.cards.forEach(function (c) { S.stage[c.id] = !c.srs ? ["New"] : c.srs.l > 0 || c.srs.st !== 2 || c.srs.d >= 7 ? ["Seen before", "Struggled with"] : ["Seen before"]; }); }
+  function tags(c, k) { return k === "stage" ? S.stage[c.id] || [] : (c.tags && c.tags[k]) || (k === "type" && c.category ? [c.category] : []); }
+  function match(c, skip) { return FACETS.every(function (x) { var k = x[0], on = S.f[k] || []; return k === skip || !on.length || tags(c, k).some(function (t) { return on.indexOf(t) >= 0; }); }); }
+  function picks() { return FACETS.reduce(function (a, x) { return a.concat(S.f[x[0]] || []); }, []); }
+  function deck() { return S.cards.filter(function (c) { return match(c); }); }
+  function bars() {
+    var p = picks(); document.querySelectorAll("[data-flt]").forEach(function (el) { el.hidden = !p.length; el.firstElementChild.textContent = p.join(", "); el.firstElementChild.title = p.join(", "); });
+  }
+  function facets() {
+    $("facets").innerHTML = FACETS.map(function (x) {
+      var k = x[0], n = {}, on = S.f[k] || [], all = {};
+      S.cards.forEach(function (c) { tags(c, k).forEach(function (t) { all[t] = 1; if (match(c, k)) n[t] = (n[t] || 0) + 1; }); });
+      on.forEach(function (t) { all[t] = 1; });
+      var list = k === "stage" ? STAGES : Object.keys(all).sort(function (a, b) { return (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0) || a.localeCompare(b); });
+      return list.length ? "<fieldset><legend>" + x[1] + '</legend><div class="opts">' + list.map(function (t) {
+        return '<button type="button" class="opt' + (n[t] ? "" : " none") + '" aria-pressed="' + (on.indexOf(t) >= 0) + '" data-k="' + k + '" data-t="' + esc(t) + '">' + esc(t) + "<span>" + (n[t] || 0) + "</span></button>";
+      }).join("") + "</div></fieldset>" : "";
+    }).join("");
+    $("fcount").textContent = plural(deck().length, "term");
+  }
+  function refilter() {
+    write("filter", S.f); noteStages(); facets(); bars();
+    if ($("m-filter").classList.contains("open")) return; // the cards change when the panel closes
+    S.ahead = false;
+    // An answer being written or read stays on screen if its term still fits.
+    if (S.cur && match(S.cur) && (S.shown || $("ans").value.trim())) counts(); else if (S.cards.length) deal();
+    progress();
+  }
+
   function queue() {
     var now = Date.now(), eod = endOfDay(), q = { ready: [], review: [], fresh: [], later: [], future: [] };
-    S.cards.forEach(function (c) {
+    deck().forEach(function (c) {
       if (S.checking[c.id]) return; // answered, grade on its way
       if (!c.srs) return q.fresh.push(c);
       var due = Date.parse(c.srs.due);
@@ -251,7 +311,8 @@ tr:last-child td { border-bottom: 0; }
         var p = pend[c.id]; if (p && (!c.srs || Date.parse(p.srs.last) > Date.parse(c.srs.last))) c.srs = p.srs;
         return c;
       });
-      flush();
+      if (!quiet || !Object.keys(S.stage).length) noteStages(); else S.cards.forEach(function (c) { if (!S.stage[c.id]) S.stage[c.id] = c.srs ? ["Seen before"] : ["New"]; });
+      bars(); flush();
       var cur = S.cur && S.cards.filter(function (c) { return c.id === S.cur.id; })[0];
       var same = cur && (cur.srs ? cur.srs.last : "") === (S.cur.srs ? S.cur.srs.last : "");
       if (quiet && same) { S.cur = cur; counts(); } else deal();
@@ -275,7 +336,7 @@ tr:last-child td { border-bottom: 0; }
   function message(t, retry) { parts(["s-msg"]); $("msg-t").textContent = t; $("reload").hidden = !retry; }
   function counts() {
     var q = queue(), due = q.ready.length + q.review.length + q.later.length, start = new Date(); start.setHours(0, 0, 0, 0);
-    var done = S.cards.filter(function (c) { return c.srs && Date.parse(c.srs.last) >= start.getTime() && (c.srs.st === 2); }).length;
+    var done = deck().filter(function (c) { return c.srs && Date.parse(c.srs.last) >= start.getTime() && (c.srs.st === 2); }).length;
     var left = due + q.fresh.length;
     $("counts").innerHTML = S.ahead && !left ? "Studying ahead" : "<b>" + due + "</b> to review, <b>" + q.fresh.length + "</b> new";
     $("bar").style.width = (done + left ? Math.round(100 * done / (done + left)) : 0) + "%";
@@ -284,7 +345,7 @@ tr:last-child td { border-bottom: 0; }
     S.shown = false; S.graded = false; S.cur = next(); $("study").classList.remove("revealed");
     if (!S.cards.length) return message("The Glossary has no terms yet.");
     counts();
-    if (!S.cur) return Object.keys(S.checking).length ? message("Checking your last answer") : finished();
+    if (!S.cur) return Object.keys(S.checking).length && deck().some(function (c) { return S.checking[c.id]; }) ? message("Checking your last answer") : finished();
     parts(["s-head", "s-term", "s-write"]);
     $("cat").textContent = S.cur.category; $("term").textContent = S.cur.term; $("ans").value = "";
     if (!document.querySelector(".criteria.open")) $("ans").focus({ preventScroll: true });
@@ -297,9 +358,12 @@ tr:last-child td { border-bottom: 0; }
   function finished() {
     var f = queue().future, left = f.filter(function (c) { return !S.aheadDone[c.id]; }).length;
     parts(["s-head", "s-done"]);
-    $("done-h").textContent = S.ahead ? "Every term reviewed" : "Nothing due";
+    var p = picks().length, out = p ? S.cards.filter(function (c) { return !match(c) && (!c.srs || Date.parse(c.srs.due) <= endOfDay()); }).length : 0;
+    $("done-h").textContent = p && !deck().length ? "No terms match this filter" : S.ahead ? "Every term reviewed" : p ? "Nothing due in this filter" : "Nothing due";
     var n = f.length ? Date.parse(f[0].srs.due) : 0, k = f.filter(function (c) { return when(Date.parse(c.srs.due)) === when(n); }).length, w = when(n);
     $("done-t").textContent = f.length ? "Next review: " + plural(k, "term") + (w === "Tomorrow" ? " tomorrow." : " on " + w + ".") : "";
+    if (out) $("done-t").textContent += ($("done-t").textContent ? " " : "") + plural(out, "other term") + (out === 1 ? " is" : " are") + " due or new outside this filter.";
+    $("done-clear").hidden = !p;
     S.ahead = false; $("ahead").hidden = !left; counts();
   }
 
@@ -378,16 +442,32 @@ tr:last-child td { border-bottom: 0; }
 
   /* ---------- progress ---------- */
   function progress() {
-    var q = queue(), learned = S.cards.filter(function (c) { return c.srs && c.srs.st === 2 && c.srs.sd >= LEARNED; }).length;
-    var seen = S.cards.length - q.fresh.length, due = q.ready.length + q.review.length + q.later.length;
+    var all = deck(), q = queue(), learned = all.filter(function (c) { return c.srs && c.srs.st === 2 && c.srs.sd >= LEARNED; }).length;
+    $("pcount").textContent = all.length === S.cards.length ? plural(all.length, "term") : all.length + " of " + plural(S.cards.length, "term");
+    var seen = all.length - q.fresh.length, due = q.ready.length + q.review.length + q.later.length;
     $("stats").innerHTML = [["Due today", due], ["New", q.fresh.length], ["Learning", seen - learned], ["Learned", learned]].map(function (x) { return '<div class="stat"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + "</div></div>"; }).join("");
-    var rows = S.cards.slice().sort(function (a, b) { return (a.srs ? Date.parse(a.srs.due) : 9e15) - (b.srs ? Date.parse(b.srs.due) : 9e15) || a.term.localeCompare(b.term); });
+    var rows = all.slice().sort(function (a, b) { return (a.srs ? Date.parse(a.srs.due) : 9e15) - (b.srs ? Date.parse(b.srs.due) : 9e15) || a.term.localeCompare(b.term); });
     $("plist").innerHTML = "<table><thead><tr><th>Term</th><th>Category</th><th>Next review</th></tr></thead><tbody>" + rows.map(function (c) { return "<tr><td>" + esc(c.term) + "</td><td>" + esc(c.category) + "</td><td>" + (c.srs ? when(Date.parse(c.srs.due)) : "New") + "</td></tr>"; }).join("") + "</tbody></table>";
   }
 
   /* ---------- events ---------- */
   FT.modals();
   var show = FT.tabs(function (v) { if (v === "progress") progress(); else if (S.cur && !S.shown) $("ans").focus({ preventScroll: true }); });
+  var before = "";
+  document.querySelectorAll('[data-open="m-filter"]').forEach(function (b) { b.addEventListener("click", function () { if (!(S.f.stage || []).length) noteStages(); before = JSON.stringify(S.f); facets(); $("facets").scrollTop = 0; }); });
+  $("facets").addEventListener("click", function (e) {
+    var b = e.target.closest(".opt"); if (!b) return;
+    var k = b.dataset.k, t = b.dataset.t, on = (S.f[k] || []).slice(), i = on.indexOf(t); if (i < 0) on.push(t); else on.splice(i, 1);
+    S.f[k] = on; refilter();
+    var same = Array.prototype.filter.call(document.querySelectorAll(".opt"), function (x) { return x.dataset.k === k && x.dataset.t === t; })[0]; if (same) same.focus({ preventScroll: true });
+  });
+  document.querySelectorAll("[data-clear]").forEach(function (b) { b.addEventListener("click", function () { S.f = {}; refilter(); }); });
+  var closeModal = FT.closeModal;
+  FT.closeModal = function () {
+    var was = $("m-filter").classList.contains("open"); closeModal();
+    if (was && JSON.stringify(S.f) !== before) refilter();
+    if (was && S.cur && !S.shown && !$("study").hidden) $("ans").focus({ preventScroll: true });
+  };
   $("check").addEventListener("click", function () { reveal(false); });
   $("dunno").addEventListener("click", function () { reveal(true); });
   $("grades").addEventListener("click", function (e) { var b = e.target.closest(".grade"); if (b) { settle(S.cur, S.opts, +b.dataset.g); deal(); } });
